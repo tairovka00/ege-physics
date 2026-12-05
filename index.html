@@ -1,1 +1,2237 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ЕГЭ Физика • 108 уроков • Курс Сани Эбонита</title>
 
+    <!-- Шрифт Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'sans-serif'] },
+                    colors: {
+                        gemini: {
+                            bg: '#131314',
+                            surface: '#1E1F20',
+                            hover: '#282A2C',
+                            border: '#2F3136',
+                            text: '#E3E3E3',
+                            muted: '#9AA0A6',
+                            green: '#34D399',
+                            yellow: '#FBBF24',
+                            red: '#F87171',
+                            purple: '#C084FC'
+                        }
+                    }
+                }
+            }
+        };
+    </script>
+
+    <!-- Автономные стили Google Gemini Dark + Встроенный рендер формул (без KaTeX/CDN) -->
+    <style>
+        html, body {
+            background-color: #131314;
+            color: #E3E3E3;
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+        }
+        ::-webkit-scrollbar { width: 7px; height: 7px; }
+        ::-webkit-scrollbar-track { background: #131314; }
+        ::-webkit-scrollbar-thumb { background: #2F3136; border-radius: 999px; }
+        ::-webkit-scrollbar-thumb:hover { background: #44474E; }
+
+        /* Автономный математический рендер (работает в Google Sites и оффлайн) */
+        .m-eq {
+            font-family: 'Cambria Math', 'Georgia', 'Times New Roman', serif;
+            font-size: 1.07em;
+            color: #F5F5F5;
+            letter-spacing: 0.01em;
+            white-space: nowrap;
+        }
+        .m-block {
+            display: block;
+            text-align: center;
+            font-size: 1.32em;
+            padding: 0.35rem 0;
+            overflow-x: auto;
+        }
+        .m-frac {
+            display: inline-flex;
+            flex-direction: column;
+            align-items: center;
+            vertical-align: middle;
+            margin: 0 0.16em;
+            line-height: 1.1;
+            font-size: 0.92em;
+        }
+        .m-num {
+            padding: 0 0.22em 0.08em 0.22em;
+            border-bottom: 1.25px solid #E3E3E3;
+            text-align: center;
+        }
+        .m-den {
+            padding: 0.1em 0.22em 0 0.22em;
+            text-align: center;
+        }
+        .m-sqrt {
+            display: inline-flex;
+            align-items: baseline;
+            vertical-align: middle;
+            margin: 0 0.08em;
+        }
+        .m-rad {
+            font-size: 1.15em;
+            margin-right: 0.04em;
+            line-height: 1;
+        }
+        .m-rad-body {
+            border-top: 1.25px solid #E3E3E3;
+            padding: 0.06em 0.2em 0 0.12em;
+            display: inline-block;
+            line-height: 1.15;
+        }
+        .m-vec {
+            position: relative;
+            display: inline-block;
+            padding-top: 0.22em;
+            line-height: 1;
+        }
+        .m-vec::before {
+            content: '→';
+            position: absolute;
+            top: -0.32em;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 0.68em;
+            font-family: 'Inter', sans-serif;
+            color: #E3E3E3;
+        }
+        .m-bar {
+            text-decoration: overline;
+        }
+        .m-eq sub, .m-eq sup {
+            font-size: 0.72em;
+            line-height: 0;
+        }
+
+        .video-wrapper {
+            position: relative;
+            padding-bottom: 56.25%;
+            height: 0;
+            overflow: hidden;
+            border-radius: 0.85rem;
+            background: #000;
+            border: 1px solid #2F3136;
+        }
+        .video-wrapper iframe {
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            border: 0;
+        }
+        .toast-enter { animation: slideUp 0.22s ease-out forwards; }
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(14px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="bg-gemini-bg text-gemini-text min-h-screen flex flex-col lg:flex-row selection:bg-white/20">
+
+    <!-- МОБИЛЬНАЯ ШАПКА -->
+    <header class="lg:hidden sticky top-0 z-40 bg-gemini-surface/95 backdrop-blur border-b border-gemini-border px-3 py-2.5 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2 min-w-0">
+            <button onclick="toggleMobileSidebar(true)" class="p-2 rounded-xl bg-gemini-hover text-gemini-text" aria-label="Меню">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+            </button>
+            <span class="font-bold text-sm truncate">⚛️ 108 уроков • ЕГЭ</span>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+            <button onclick="openCheatModal()" class="px-2.5 py-1.5 rounded-xl bg-gemini-hover text-xs font-semibold text-gemini-text">СИ/sin</button>
+            <button onclick="openSyncModal()" class="px-2.5 py-1.5 rounded-xl bg-gemini-hover text-xs font-semibold text-gemini-text">⇄</button>
+            <span id="mobileXpBadge" class="px-2.5 py-1.5 rounded-xl bg-gemini-hover text-gemini-yellow text-xs font-bold">50 XP</span>
+        </div>
+    </header>
+
+    <!-- ОВЕРЛЕЙ МОБИЛЬНОГО МЕНЮ -->
+    <div id="mobileOverlay" onclick="toggleMobileSidebar(false)" class="fixed inset-0 bg-black/70 z-40 hidden lg:hidden"></div>
+
+    <!-- БОКОВАЯ ПАНЕЛЬ (САЙДБАР) -->
+    <aside id="sidebar" class="fixed lg:sticky top-0 left-0 z-50 h-screen w-80 bg-gemini-surface border-r border-gemini-border flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200 shrink-0">
+        <!-- Заголовок и прогресс -->
+        <div class="p-4 border-b border-gemini-border">
+            <div class="flex items-center justify-between mb-3">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-gemini-hover border border-gemini-border flex items-center justify-center text-lg">⚛️</div>
+                    <div>
+                        <div class="font-extrabold text-sm text-white leading-tight">ЕГЭ Физика • 108</div>
+                        <div class="text-[11px] text-gemini-muted">Курс Сани Эбонита</div>
+                    </div>
+                </div>
+                <button onclick="toggleMobileSidebar(false)" class="lg:hidden p-1.5 rounded-lg text-gemini-muted hover:text-white">✕</button>
+            </div>
+            <div class="space-y-1.5">
+                <div class="flex justify-between text-xs">
+                    <span class="text-gemini-muted">Прогресс курса</span>
+                    <span id="sidebarProgressPct" class="font-bold text-white">0% (0/108)</span>
+                </div>
+                <div class="w-full h-2 rounded-full bg-gemini-bg overflow-hidden">
+                    <div id="sidebarProgressBar" class="h-full bg-gemini-green rounded-full transition-all duration-300" style="width: 0%"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Главные вкладки -->
+        <nav class="p-2.5 border-b border-gemini-border space-y-1 text-sm">
+            <button onclick="switchMainTab('study')" id="nav-study" class="w-full flex items-center justify-between px-3 py-2 rounded-xl transition">
+                <span class="flex items-center gap-2.5"><span>📘</span><span>Уроки курса</span></span>
+                <span id="navTopicsCount" class="text-xs px-2 py-0.5 rounded-lg bg-gemini-bg text-gemini-muted">0/108</span>
+            </button>
+            <button onclick="switchMainTab('bank')" id="nav-bank" class="w-full flex items-center justify-between px-3 py-2 rounded-xl transition">
+                <span class="flex items-center gap-2.5"><span>🗂️</span><span>Банк задач</span></span>
+                <span id="navBankCount" class="text-xs px-2 py-0.5 rounded-lg bg-gemini-bg text-gemini-muted">0</span>
+            </button>
+            <button onclick="switchMainTab('formulas')" id="nav-formulas" class="w-full flex items-center justify-between px-3 py-2 rounded-xl transition">
+                <span class="flex items-center gap-2.5"><span>⚡</span><span>Формулы и Карточки</span></span>
+                <span id="navFormulasCount" class="text-xs px-2 py-0.5 rounded-lg bg-gemini-bg text-gemini-muted">0</span>
+            </button>
+            <button onclick="switchMainTab('errors')" id="nav-errors" class="w-full flex items-center justify-between px-3 py-2 rounded-xl transition">
+                <span class="flex items-center gap-2.5"><span>🎯</span><span>Работа над ошибками</span></span>
+                <span id="navErrorsCount" class="text-xs px-2 py-0.5 rounded-lg bg-gemini-bg text-gemini-red">0</span>
+            </button>
+            <button onclick="switchMainTab('mocks')" id="nav-mocks" class="w-full flex items-center justify-between px-3 py-2 rounded-xl transition">
+                <span class="flex items-center gap-2.5"><span>⏱️</span><span>Пробники</span></span>
+                <span class="text-xs px-2 py-0.5 rounded-lg bg-gemini-bg text-gemini-muted">26 №</span>
+            </button>
+            <button onclick="switchMainTab('leaderboard')" id="nav-leaderboard" class="w-full flex items-center justify-between px-3 py-2 rounded-xl transition">
+                <span class="flex items-center gap-2.5"><span>🏆</span><span>Рейтинг</span></span>
+                <span id="navXpBadge" class="text-xs px-2 py-0.5 rounded-lg bg-gemini-bg text-gemini-yellow font-semibold">50 XP</span>
+            </button>
+        </nav>
+
+        <!-- Поиск и фильтр уроков -->
+        <div class="p-2.5 border-b border-gemini-border space-y-2">
+            <input id="lessonSearchInput" type="text" oninput="state.sidebarSearch=this.value; renderSidebarLessons()" placeholder="Поиск урока (напр. 26, МКТ)..." class="w-full px-3 py-1.5 rounded-xl bg-gemini-bg border border-gemini-border text-xs text-white focus:outline-none focus:border-white/40">
+            <div class="grid grid-cols-4 gap-1 text-[10px]">
+                <button onclick="state.sidebarFilter='all'; renderSidebarLessons()" id="sf-all" class="py-1 rounded-lg bg-gemini-hover text-white font-semibold">Все</button>
+                <button onclick="state.sidebarFilter='todo'; renderSidebarLessons()" id="sf-todo" class="py-1 rounded-lg bg-gemini-bg text-gemini-muted">Новые</button>
+                <button onclick="state.sidebarFilter='done'; renderSidebarLessons()" id="sf-done" class="py-1 rounded-lg bg-gemini-bg text-gemini-muted">Готово</button>
+                <button onclick="state.sidebarFilter='exam'; renderSidebarLessons()" id="sf-exam" class="py-1 rounded-lg bg-gemini-bg text-gemini-muted">Зачёты</button>
+            </div>
+        </div>
+
+        <!-- 7 сворачиваемых модулей со 108 уроками -->
+        <div class="flex-1 overflow-y-auto p-2.5 space-y-2" id="sidebarLessonsList"></div>
+
+        <!-- Низ сайдбара -->
+        <div class="p-3 border-t border-gemini-border space-y-2 text-xs">
+            <div class="grid grid-cols-2 gap-1.5">
+                <button onclick="openCheatModal()" class="px-2.5 py-2 rounded-xl bg-gemini-hover hover:bg-gemini-border text-white font-semibold transition">📐 СИ и sin</button>
+                <button onclick="openSyncModal()" class="px-2.5 py-2 rounded-xl bg-gemini-hover hover:bg-gemini-border text-white font-semibold transition">⇄ Прогресс</button>
+            </div>
+            <div onclick="switchMainTab('leaderboard')" class="cursor-pointer flex items-center justify-between p-2 rounded-xl bg-gemini-bg hover:bg-gemini-hover border border-gemini-border transition">
+                <div class="flex items-center gap-2 min-w-0">
+                    <div id="sidebarAvatar" class="w-7 h-7 rounded-full bg-gemini-surface border border-gemini-border flex items-center justify-center text-sm shrink-0">🚀</div>
+                    <div class="truncate">
+                        <div id="sidebarUserName" class="text-gemini-text font-semibold truncate">Ученик</div>
+                        <div id="sidebarUserClass" class="text-[10px] text-gemini-muted truncate">Комната: ОБЩИЙ</div>
+                    </div>
+                </div>
+                <span class="px-2 py-0.5 rounded-lg bg-gemini-surface text-gemini-yellow font-bold">🔥 1</span>
+            </div>
+        </div>
+    </aside>
+
+    <!-- ОСНОВНАЯ РАБОЧАЯ ОБЛАСТЬ -->
+    <main class="flex-1 min-w-0 p-3 sm:p-5 lg:p-7 pb-24 lg:pb-10 max-w-6xl mx-auto w-full">
+        <div id="viewStudy" class="space-y-5"></div>
+        <div id="viewBank" class="hidden space-y-5"></div>
+        <div id="viewFormulas" class="hidden space-y-5"></div>
+        <div id="viewErrors" class="hidden space-y-5"></div>
+        <div id="viewMocks" class="hidden space-y-5"></div>
+        <div id="viewLeaderboard" class="hidden space-y-5"></div>
+    </main>
+
+    <!-- МОБИЛЬНАЯ НИЖНЯЯ НАВИГАЦИЯ -->
+    <nav class="lg:hidden fixed bottom-0 left-0 right-0 z-30 bg-gemini-surface/95 backdrop-blur border-t border-gemini-border grid grid-cols-6 text-[10px]">
+        <button onclick="switchMainTab('study')" class="mob-tab py-2 flex flex-col items-center gap-0.5 text-gemini-muted" data-tab="study"><span class="text-base">📘</span><span>Уроки</span></button>
+        <button onclick="switchMainTab('bank')" class="mob-tab py-2 flex flex-col items-center gap-0.5 text-gemini-muted" data-tab="bank"><span class="text-base">🗂️</span><span>Банк</span></button>
+        <button onclick="switchMainTab('formulas')" class="mob-tab py-2 flex flex-col items-center gap-0.5 text-gemini-muted" data-tab="formulas"><span class="text-base">⚡</span><span>Формулы</span></button>
+        <button onclick="switchMainTab('errors')" class="mob-tab py-2 flex flex-col items-center gap-0.5 text-gemini-muted" data-tab="errors"><span class="text-base">🎯</span><span>Ошибки</span></button>
+        <button onclick="switchMainTab('mocks')" class="mob-tab py-2 flex flex-col items-center gap-0.5 text-gemini-muted" data-tab="mocks"><span class="text-base">⏱️</span><span>Пробник</span></button>
+        <button onclick="switchMainTab('leaderboard')" class="mob-tab py-2 flex flex-col items-center gap-0.5 text-gemini-muted" data-tab="leaderboard"><span class="text-base">🏆</span><span>Топ</span></button>
+    </nav>
+
+    <!-- МОДАЛЬНОЕ ОКНО: ШПАРГАЛКА «СИ И ТРИГОНОМЕТРИЯ» -->
+    <div id="cheatModal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-3">
+        <div class="bg-gemini-surface border border-gemini-border rounded-2xl max-w-3xl w-full max-h-[88vh] overflow-y-auto p-5 space-y-5">
+            <div class="flex items-center justify-between border-b border-gemini-border pb-3">
+                <h3 class="text-lg font-extrabold text-white">📐 Шпаргалка: СИ, Тригонометрия и Проекции</h3>
+                <button onclick="closeModal('cheatModal')" class="px-3 py-1 rounded-xl bg-gemini-hover text-gemini-muted hover:text-white">✕</button>
+            </div>
+            <div id="cheatModalBody" class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm"></div>
+        </div>
+    </div>
+
+    <!-- МОДАЛЬНОЕ ОКНО: ПЕРЕНОС ПРОГРЕССА -->
+    <div id="syncModal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-3">
+        <div class="bg-gemini-surface border border-gemini-border rounded-2xl max-w-xl w-full p-5 space-y-4">
+            <div class="flex items-center justify-between border-b border-gemini-border pb-3">
+                <h3 class="text-lg font-extrabold text-white">⇄ Перенос прогресса (ПК ↔ Телефон)</h3>
+                <button onclick="closeModal('syncModal')" class="px-3 py-1 rounded-xl bg-gemini-hover text-gemini-muted hover:text-white">✕</button>
+            </div>
+            <p class="text-xs text-gemini-muted">Скопируй код или скачай файл <code>.json</code>, чтобы перенести пройденные уроки, ошибки, выученные формулы, заметки и профиль.</p>
+            <div class="flex flex-wrap gap-2">
+                <button onclick="copyProgressCode()" class="px-4 py-2 rounded-xl bg-white text-gemini-bg text-xs font-bold">📋 Скопировать код</button>
+                <button onclick="downloadProgressJson()" class="px-4 py-2 rounded-xl bg-gemini-hover border border-gemini-border text-xs font-semibold text-white">⬇ Скачать .json</button>
+                <label class="px-4 py-2 rounded-xl bg-gemini-hover border border-gemini-border text-xs font-semibold text-gemini-green cursor-pointer">
+                    ⬆ Загрузить .json
+                    <input type="file" accept=".json" onchange="uploadProgressJson(event)" class="hidden">
+                </label>
+            </div>
+            <div class="space-y-2">
+                <label class="block text-xs text-gemini-muted">Вставь код прогресса для восстановления:</label>
+                <textarea id="importCodeInput" rows="4" placeholder="Вставь скопированный код..." class="w-full p-3 rounded-xl bg-gemini-bg border border-gemini-border text-xs text-gemini-text font-mono focus:outline-none focus:border-white/40"></textarea>
+                <button onclick="importProgressCode()" class="w-full py-2.5 rounded-xl bg-gemini-green text-gemini-bg text-xs font-bold">Восстановить прогресс</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- МОДАЛЬНОЕ ОКНО: ИЗМЕНИТЬ ССЫЛКУ УРОКА -->
+    <div id="editUrlModal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-3">
+        <div class="bg-gemini-surface border border-gemini-border rounded-2xl max-w-md w-full p-5 space-y-3">
+            <div class="flex items-center justify-between border-b border-gemini-border pb-2">
+                <h3 class="text-base font-extrabold text-white">🔗 Изменить ссылку урока</h3>
+                <button onclick="closeModal('editUrlModal')" class="px-2.5 py-1 rounded-lg bg-gemini-hover text-gemini-muted">✕</button>
+            </div>
+            <p id="editUrlLessonTitle" class="text-xs text-gemini-muted"></p>
+            <input id="editUrlInput" type="text" placeholder="https://youtu.be/... или Rutube / educontent" class="w-full p-2.5 rounded-xl bg-gemini-bg border border-gemini-border text-xs text-white focus:outline-none focus:border-white/40">
+            <div class="flex gap-2">
+                <button onclick="saveLessonUrlOverride()" class="flex-1 py-2 rounded-xl bg-white text-gemini-bg text-xs font-bold">Сохранить</button>
+                <button onclick="resetLessonUrlOverride()" class="px-4 py-2 rounded-xl bg-gemini-hover text-xs text-gemini-muted hover:text-white">Сбросить</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- МОДАЛЬНОЕ ОКНО: ИНСТРУКЦИЯ ПОДКЛЮЧЕНИЯ ОНЛАЙН-РЕЙТИНГА -->
+    <div id="cloudGuideModal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-3">
+        <div class="bg-gemini-surface border border-gemini-border rounded-2xl max-w-2xl w-full max-h-[88vh] overflow-y-auto p-5 space-y-4 text-xs">
+            <div class="flex items-center justify-between border-b border-gemini-border pb-3">
+                <h3 class="text-base font-extrabold text-white">☁️ Как подключить общий онлайн-рейтинг за 3 минуты</h3>
+                <button onclick="closeModal('cloudGuideModal')" class="px-3 py-1 rounded-xl bg-gemini-hover text-gemini-muted hover:text-white">✕</button>
+            </div>
+            <div class="p-3.5 rounded-xl bg-gemini-bg border border-gemini-border space-y-2 leading-relaxed">
+                <div class="font-bold text-gemini-green text-sm">Вариант 1 (самый быстрый): Firebase Realtime Database (бесплатно)</div>
+                <ol class="list-decimal pl-4 space-y-1.5 text-gemini-text">
+                    <li>Открой <strong>console.firebase.google.com</strong> и создай бесплатный проект (например, <code>ege-physics</code>).</li>
+                    <li>В левом меню выбери <strong>Build → Realtime Database → Create Database</strong> (регион Europe или US), режим <strong>Start in test mode</strong>.</li>
+                    <li>Скопируй URL базы вида <code>https://ege-physics-default-rtdb.europe-west1.firebasedatabase.app</code>.</li>
+                    <li>Вставь этот URL в поле настроек во вкладке «Рейтинг» (или впиши в <code>CLOUD_CONFIG.firebaseDbUrl</code> в начале кода HTML перед публикацией на Google Sites — тогда рейтинг сразу заработает у всех одноклассников автоматически!).</li>
+                </ol>
+            </div>
+            <div class="p-3.5 rounded-xl bg-gemini-bg border border-gemini-border space-y-2 leading-relaxed">
+                <div class="font-bold text-gemini-yellow text-sm">Вариант 2: Google Таблица + Apps Script (без регистрации в Firebase)</div>
+                <ol class="list-decimal pl-4 space-y-1.5 text-gemini-text">
+                    <li>Создай новую Google Таблицу → меню <strong>Расширения → Apps Script</strong>.</li>
+                    <li>Вставь скрипт обработки <code>doGet</code> / <code>doPost</code>, нажми <strong>Развернуть → Новое развертывание → Веб-приложение</strong> (доступ: <strong>Все</strong>).</li>
+                    <li>Скопируй URL вида <code>https://script.google.com/macros/s/.../exec</code> и вставь в <code>CLOUD_CONFIG.googleScriptUrl</code> (режим <code>'gas'</code>).</li>
+                </ol>
+            </div>
+        </div>
+    </div>
+
+    <!-- КОНТЕЙНЕР УВЕДОМЛЕНИЙ -->
+    <div id="toastBox" class="fixed bottom-16 lg:bottom-5 right-4 z-50 space-y-2 pointer-events-none"></div>
+
+    <!-- ===================================================================== -->
+    <!-- ОСНОВНОЙ СКРИПТ ПРИЛОЖЕНИЯ                                            -->
+    <!-- ===================================================================== -->
+    <script>
+    // =========================================================================
+    // 0. НАСТРОЙКА ОНЛАЙН-РЕЙТИНГА (ВПИШИ СВОЙ URL ПЕРЕД ВСТАВКОЙ В GOOGLE SITES)
+    // =========================================================================
+    // mode: 'none' | 'firebase' | 'gas'
+    const CLOUD_CONFIG = {
+  mode: 'firebase',
+  firebaseDbUrl: 'https://ege-physics-ff5d8-default-rtdb.europe-west1.firebasedatabase.app',
+  googleScriptUrl: ''
+};
+
+    // =========================================================================
+    // 1. 100% АВТОНОМНЫЙ ДВИЖОК ФОРМУЛ (БЕЗ KATEX И CDN — РАБОТАЕТ В GOOGLE SITES)
+    // =========================================================================
+    function renderMathCore(expr) {
+        let s = String(expr || '');
+        // Греческие буквы и математические символы
+        const symMap = [
+            [/\\Rightarrow/g, '⇒'], [/\\rightarrow/g, '→'], [/\\leftrightarrow/g, '↔'],
+            [/\\cdot/g, '·'], [/\\times/g, '×'], [/\\pm/g, '±'], [/\\le/g, '≤'], [/\\ge/g, '≥'], [/\\neq/g, '≠'], [/\\approx/g, '≈'], [/\\sim/g, '∼'], [/\\infty/g, '∞'], [/\\dots/g, '…'], [/\\lfloor/g, '⌊'], [/\\rfloor/g, '⌋'],
+            [/\\Delta/g, 'Δ'], [/\\Phi/g, 'Φ'], [/\\Omega/g, 'Ω'], [/\\Gamma/g, 'Г'], [/\\sum/g, '∑'],
+            [/\\alpha/g, 'α'], [/\\beta/g, 'β'], [/\\gamma/g, 'γ'], [/\\pi/g, 'π'], [/\\omega/g, 'ω'],
+            [/\\rho/g, 'ρ'], [/\\mu/g, 'μ'], [/\\eta/g, 'η'], [/\\varepsilon/g, 'ε'], [/\\epsilon/g, 'ε'],
+            [/\\lambda/g, 'λ'], [/\\nu/g, 'ν'], [/\\varphi/g, 'φ'], [/\\phi/g, 'φ'], [/\\circ/g, '°'],
+            [/\\mathcal\{E\}/g, 'ℰ'], [/\\operatorname\{tg\}/g, 'tg'], [/\\sin/g, 'sin'], [/\\cos/g, 'cos'], [/\\tg/g, 'tg'], [/\\max/g, 'max'], [/\\min/g, 'min'],
+            [/\\%/g, '%']
+        ];
+        symMap.forEach(([re, rep]) => { s = s.replace(re, rep); });
+
+        // \text{...} -> обычный текст
+        s = s.replace(/\\text\{([^{}]*)\}/g, '<span style="font-family:Inter,sans-serif;font-size:0.88em">$1</span>');
+        // \overline{...} -> черта сверху
+        s = s.replace(/\\overline\{([^{}]*)\}/g, '<span class="m-bar">$1</span>');
+        // \vec{...} -> стрелка вектора
+        s = s.replace(/\\vec\{([^{}]*)\}/g, '<span class="m-vec">$1</span>');
+
+        // Рекурсивная обработка \frac{a}{b} и \sqrt{a} (поддержка вложенности)
+        for (let pass = 0; pass < 4; pass++) {
+            s = s.replace(/\\frac\{([^{}]*(?:\{[^{}]*\}[^{}]*)*)\}\{([^{}]*(?:\{[^{}]*\}[^{}]*)*)\}/g,
+                '<span class="m-frac"><span class="m-num">$1</span><span class="m-den">$2</span></span>');
+            s = s.replace(/\\sqrt\{([^{}]*(?:\{[^{}]*\}[^{}]*)*)\}/g,
+                '<span class="m-sqrt"><span class="m-rad">√</span><span class="m-rad-body">$1</span></span>');
+        }
+
+        // Степени и индексы в фигурных скобках и одиночные
+        s = s.replace(/\^\{([^{}]+)\}/g, '<sup>$1</sup>');
+        s = s.replace(/_\{([^{}]+)\}/g, '<sub>$1</sub>');
+        s = s.replace(/\^([a-zA-Z0-9°−-])/g, '<sup>$1</sup>');
+        s = s.replace(/_([a-zA-Z0-9а-яА-Я])/g, '<sub>$1</sub>');
+
+        // Гарантированная очистка любых остаточных слешей/долларов
+        s = s.replace(/\$/g, '').replace(/\\([a-zA-Z]+)/g, '$1');
+        return s;
+    }
+
+    // Главная функция форматирования текста с формулами (всегда использовать перед innerHTML)
+    function fmtMath(str) {
+        if (str === null || str === undefined) return '';
+        let out = String(str);
+        // Блочные формулы $$...$$
+        out = out.replace(/\$\$([\s\S]*?)\$\$/g, (_, eq) => `<span class="m-eq m-block">${renderMathCore(eq)}</span>`);
+        // Строчные формулы $...$
+        out = out.replace(/\$([^$]+?)\$/g, (_, eq) => `<span class="m-eq">${renderMathCore(eq)}</span>`);
+        // Финальная страховка: никаких сырых $ или \frac в HTML
+        if (out.includes('$') || out.includes('\\frac') || out.includes('\\sqrt')) {
+            out = renderMathCore(out);
+        }
+        return out;
+    }
+
+    function fmtEq(tex, block = false) {
+        return `<span class="m-eq ${block ? 'm-block' : ''}">${renderMathCore(tex)}</span>`;
+    }
+
+    // =========================================================================
+    // 2. 7 МОДУЛЕЙ И СТРОГО 108 УРОКОВ САНИ ЭБОНИТА
+    // =========================================================================
+    const MODULES = [
+        { id: 1, title: 'Модуль 1. Кинематика и Динамика', range: 'Уроки 1–16' },
+        { id: 2, title: 'Модуль 2. Законы сохр., Статика, Колебания', range: 'Уроки 17–34' },
+        { id: 3, title: 'Модуль 3. МКТ и Термодинамика', range: 'Уроки 35–53' },
+        { id: 4, title: 'Модуль 4. Электростатика и Постоянный ток', range: 'Уроки 54–70' },
+        { id: 5, title: 'Модуль 5. Магнетизм и Колебательный контур', range: 'Уроки 71–84' },
+        { id: 6, title: 'Модуль 6. Оптика', range: 'Уроки 85–96' },
+        { id: 7, title: 'Модуль 7. Кванты, Ядерная, №18–20', range: 'Уроки 97–108' }
+    ];
+
+    const RAW_LESSONS = [
+        // Модуль 1 (1–16)
+        [1, 1, 'Кинематика. Теория', 'https://youtu.be/DovPS1ug3nY', 'kin', 1, false, false],
+        [2, 1, 'Графики в кинематике', 'https://youtu.be/njUsj0GBeVA', 'kin_g', 1, false, false],
+        [3, 1, 'Вращение, относительное движение', 'https://youtu.be/f7FsCBDo8nE', 'kin_c', 1, false, false],
+        [4, 1, 'Математика в физике', 'https://youtu.be/swmc92vfF-Y', 'math', 1, false, false],
+        [5, 1, 'Свободное падение', 'https://youtu.be/gbS3fFSw2Yo', 'kin_f', 1, false, false],
+        [6, 1, 'Кинематика. Задачи на соответствие', 'https://youtu.be/gZQqjqeMX-4', 'kin', 6, false, false],
+        [7, 1, 'Кинематика. Сложные задачи № 22', 'https://youtu.be/42IiXWlaTjA', 'kin', 22, true, false],
+        [8, 1, 'Динамика. Теория и тестовая часть', 'https://youtu.be/gX4goz2VT-8', 'dyn', 2, false, false],
+        [9, 1, 'Динамика. Задачи на соответствие', 'https://youtu.be/UYKPstP7d6w', 'dyn', 6, false, false],
+        [10, 1, 'Динамика. Сложные задачи № 22', 'https://youtu.be/yO7vi381YsE', 'dyn', 22, true, false],
+        [11, 1, 'Оформление второй части ЕГЭ по физике', 'https://youtu.be/79aLxjdGEt4', 'p2', 26, true, false],
+        [12, 1, 'Динамика. Сложные задачи № 26', 'https://youtu.be/GNo9KdLGdyY', 'dyn', 26, true, false],
+        [13, 1, 'Кинематические связи. Сложные задачи № 26 (часть 1)', 'https://youtu.be/mi3xLyLHw9s', 'dyn_k', 26, true, false],
+        [14, 1, 'Кинематические связи. Сложные задачи № 26 (часть 2)', 'https://youtu.be/P3LojbWo4Vc', 'dyn_k', 26, true, false],
+        [15, 1, 'Кинематика и динамика. Зачёт по тестовой части', 'https://youtu.be/TzQ8n6Qu_VE', 'dyn', 5, false, true],
+        [16, 1, 'Кинематика и динамика. Зачёт по сложной части', 'https://youtu.be/C0nr1VTddio', 'dyn', 26, true, true],
+
+        // Модуль 2 (17–34)
+        [17, 2, 'Импульс. Теория и тестовая часть', 'https://youtu.be/ALpy9OQr3XA', 'imp', 3, false, false],
+        [18, 2, 'Энергия, работа, КПД. Теория и тестовая часть', 'https://youtu.be/ww4SBDJDHp4', 'ene', 3, false, false],
+        [19, 2, 'Законы сохранения. Задачи на соответствие', 'https://youtu.be/8zFctCXaCLQ', 'ene', 6, false, false],
+        [20, 2, 'Законы сохранения. Сложные задачи, № 22, 26 (часть 1)', 'https://youtu.be/aNDBpbSrbe0', 'ene', 22, true, false],
+        [21, 2, 'Законы сохранения. Сложные задачи №26 (часть 2)', 'https://youtu.be/Jyb9E5SvwBY', 'imp', 26, true, false],
+        [22, 2, 'Законы сохранения. Сложные задачи №26 (часть 3)', 'https://www.youtube.com/watch?v=KRq602oV7_I', 'ene', 26, true, false],
+        [23, 2, 'Законы сохранения. Сложные задачи №26 (часть 4)', 'https://www.youtube.com/watch?v=_xY8Wy1kjAI', 'ene', 26, true, false],
+        [24, 2, 'Статика. Теория и тестовая часть', 'https://youtu.be/6kYOcgtBASQ', 'stat', 4, false, false],
+        [25, 2, 'Статика. Сложные задачи № 22, 26 (часть 1)', 'https://youtu.be/UqmtiYpcFeQ', 'stat', 22, true, false],
+        [26, 2, 'Статика. Сложные задачи № 26 (часть 2)', 'https://youtu.be/-JsSrGtfK90', 'stat', 26, true, false],
+        [27, 2, 'Гидростатика. Теория и тестовая часть', 'https://youtu.be/7TElg-VZwig', 'hydr', 4, false, false],
+        [28, 2, 'Гидростатика. Задачи на соответствие, № 22', 'https://youtu.be/9Wbych7YZ2I', 'hydr', 22, true, false],
+        [29, 2, 'Гидростатика. Сложные задачи № 26', 'https://youtu.be/LhKSQXUtEvA', 'hydr', 26, true, false],
+        [30, 2, 'Колебания. Теория и тестовая часть', 'https://youtu.be/U_egnEuvoaI', 'osc', 4, false, false],
+        [31, 2, 'Колебания. Задачи на соответствие, № 22', 'https://youtu.be/S6BlwaLxrZw', 'osc', 22, true, false],
+        [32, 2, 'Сложная механика', 'https://youtu.be/lphuDgQ9FOE', 'ene', 26, true, false],
+        [33, 2, 'Законы сохранения, статика, колебания. Зачёт по тестовой части', 'https://youtu.be/-biRrEG9RPY', 'osc', 5, false, true],
+        [34, 2, 'Законы сохранения, статика, колебания. Зачёт по сложной части', 'https://youtu.be/h9tlcPB-pNw', 'stat', 26, true, true],
+
+        // Модуль 3 (35–53)
+        [35, 3, 'МКТ. Теория и тестовая часть', 'https://youtu.be/DyDdbiTFQz0', 'mkt', 7, false, false],
+        [36, 3, 'Изопроцессы. Теория и тестовая часть', 'https://youtu.be/9LeIMIaTSR4', 'iso', 7, false, false],
+        [37, 3, 'МКТ. Задачи на соответствие', 'https://youtu.be/8MEbrFgFr5E', 'mkt', 10, false, false],
+        [38, 3, 'Изопроцессы. Сложные задачи №21, 24 (часть 1)', 'https://youtu.be/lUZlt1JzBy0', 'iso', 24, true, false],
+        [39, 3, 'Изопроцессы. Сложные задачи №21, 24 (часть 2)', 'https://youtu.be/DKcAz-i4iWk', 'iso', 24, true, false],
+        [40, 3, 'Влажность. Теория и тестовая часть', 'https://youtu.be/GY8IsDbtXFA', 'hum', 9, false, false],
+        [41, 3, 'Влажность. Задачи на соответствие', 'https://youtu.be/Vjr2Rv4NpnA', 'hum', 10, false, false],
+        [42, 3, 'Влажность. Сложные задачи №23, 24 (часть 1)', 'https://youtu.be/ryChsUEk0tc', 'hum', 24, true, false],
+        [43, 3, 'Влажность. Сложные задачи №23, 24 (часть 2)', 'https://youtu.be/GTeJs_Mh_SU', 'hum', 24, true, false],
+        [44, 3, 'Тепловой баланс', 'https://youtu.be/hNDpdK4yhms', 'cal', 8, false, false],
+        [45, 3, 'Термодинамика. Теория и тестовая часть', 'https://youtu.be/BDDZbQh1xi8', 'td', 8, false, false],
+        [46, 3, 'Тепловые машины, КПД, Цикл Карно. Теория и тестовая часть', 'https://www.youtube.com/watch?v=ARGk6aein-g', 'td', 8, false, false],
+        [47, 3, 'Термодинамика. Качественные задачи №21', 'https://www.youtube.com/watch?v=qs9zCayaKqo', 'td', 21, true, false],
+        [48, 3, 'Термодинамика. Задачи на соответствие', 'https://youtu.be/B9KQtjGzGFU', 'td', 10, false, false],
+        [49, 3, 'Термодинамика. Сложные задачи № 23', 'https://youtu.be/DfBIXjdoTLY', 'td', 23, true, false],
+        [50, 3, 'Термодинамика. Сложные задачи №24. Часть 1', 'https://youtu.be/tqTt3xSuD5E', 'td', 24, true, false],
+        [51, 3, 'Термодинамика. Сложные задачи №24. Часть 2', 'https://youtu.be/fZOXqVMfwIM', 'td', 24, true, false],
+        [52, 3, 'МКТ и термодинамика. Зачёт по тестовой части', 'https://youtu.be/vMHNAH8kpbs', 'td', 9, false, true],
+        [53, 3, 'МКТ и термодинамика. Зачёт по сложной части', 'https://youtu.be/DorYM9Cdvxk', 'td', 24, true, true],
+
+        // Модуль 4 (54–70)
+        [54, 4, 'Электростатика. Теория и тестовая часть', 'https://www.youtube.com/watch?v=jjs4aNDOcQU', 'el', 11, false, false],
+        [55, 4, 'Электростатика. Конденсаторы. Теория и тестовая часть', 'https://www.youtube.com/watch?v=_jN4pY2iMLQ', 'cap', 11, false, false],
+        [56, 4, 'Электростатика. Задачи на соответствие', 'https://www.youtube.com/watch?v=c3ZrilGW7Qk', 'el', 15, false, false],
+        [57, 4, 'Электростатика. Качественные задачи №21', 'https://www.youtube.com/watch?v=tprMLBQG4Dc', 'el', 21, true, false],
+        [58, 4, 'Электростатика. Сложные задачи № 23', 'https://www.youtube.com/watch?v=OFx-N9-pHgI', 'el', 23, true, false],
+        [59, 4, 'Электростатика. Сложные задачи №25', 'https://www.youtube.com/watch?v=rV9hEQmHeQQ', 'el', 25, true, false],
+        [60, 4, 'Электростатика. Конденсаторы. Сложные задачи №25', 'https://www.youtube.com/watch?v=W-Ru9G7085Y', 'cap', 25, true, false],
+        [61, 4, 'Кинематика. Повторение', 'https://www.youtube.com/watch?v=_xeW7y-1yBw', 'kin', 1, false, false],
+        [62, 4, 'Постоянный ток. Теория и тестовая часть', 'https://www.youtube.com/watch?v=IT1QBy8fe1s', 'dc', 12, false, false],
+        [63, 4, 'Постоянный ток. Качественные задачи №21', 'https://www.youtube.com/watch?v=2Cwhv6gdb_8', 'dc', 21, true, false],
+        [64, 4, 'Постоянный ток. Задачи на соответствие', 'https://www.youtube.com/watch?v=nQn3Yx-rEXA', 'dc', 15, false, false],
+        [65, 4, 'Постоянный ток. Сложные задачи № 23, 25', 'https://www.youtube.com/watch?v=4rtKsTYZ1_c', 'dc', 23, true, false],
+        [66, 4, 'Постоянный ток. Сложные задачи №25', 'https://www.youtube.com/watch?v=lX3l-KuUPnc', 'dc', 25, true, false],
+        [67, 4, 'Электричество. Зачёт по тестовой части', 'https://www.youtube.com/watch?v=Oy0YSGVngLk', 'dc', 14, false, true],
+        [68, 4, 'Постоянный ток. Конденсаторы. Сложные задачи №25', 'https://www.youtube.com/watch?v=pQTVnZpdFmE', 'cap', 25, true, false],
+        [69, 4, 'Электричество. Зачёт по сложной части', 'https://www.youtube.com/watch?v=vWrMd8VqzQQ', 'dc', 25, true, true],
+        [70, 4, 'Кинематические связи. Повторение', 'https://www.youtube.com/watch?v=6Maww3pv58M', 'dyn_k', 26, true, false],
+
+        // Модуль 5 (71–84)
+        [71, 5, 'Магнетизм. Теория и тестовая часть', 'https://www.youtube.com/watch?v=zSEZ4tgXLs4', 'mag', 12, false, false],
+        [72, 5, 'Магнетизм. Задачи на соответствие, сложные задачи № 23', 'https://www.youtube.com/watch?v=VdLinNTw35k', 'mag', 23, true, false],
+        [73, 5, 'Магнетизм. Сложные задачи №25', 'https://www.youtube.com/watch?v=N8bW32nyvBk', 'mag', 25, true, false],
+        [74, 5, 'Законы сохранения. Повторение', 'https://www.youtube.com/watch?v=pH3YiMhAdQc', 'ene', 3, false, false],
+        [75, 5, 'Магнитный поток. Теория и тестовая часть', 'https://www.youtube.com/watch?v=T6x9IzYtV64', 'emi', 13, false, false],
+        [76, 5, 'Магнитный поток. Задачи на соответствие, сложные задачи № 23', 'https://www.youtube.com/watch?v=22HnKl7jMZQ', 'emi', 23, true, false],
+        [77, 5, 'Магнитный поток. Качественные задачи №21', 'https://www.youtube.com/watch?v=RoATOQLmnqY', 'emi', 21, true, false],
+        [78, 5, 'Магнитный поток. Сложные задачи №25', 'https://www.youtube.com/watch?v=37aOHffORdw', 'emi', 25, true, false],
+        [79, 5, 'Колебательный контур. Теория и тестовая часть', 'https://www.youtube.com/watch?v=eOoE9o6nsag', 'lc', 13, false, false],
+        [80, 5, 'Колебательный контур. Задачи на соответствие', 'https://www.youtube.com/watch?v=MrSWM5dwIpI', 'lc', 15, false, false],
+        [81, 5, 'Колебательный контур. Сложные задачи №25', 'https://www.youtube.com/watch?v=erXhGw-MbgY', 'lc', 25, true, false],
+        [82, 5, 'Магнетизм. Зачёт по тестовой части', 'https://www.youtube.com/watch?v=tR_ls_u9PGw', 'mag', 14, false, true],
+        [83, 5, 'Магнетизм. Зачёт по сложной части', 'https://www.youtube.com/watch?v=QxJlAnxQP3o', 'emi', 25, true, true],
+        [84, 5, 'Статика. Повторение', 'https://www.youtube.com/watch?v=ALO0ciTEKmw', 'stat', 4, false, false],
+
+        // Модуль 6 (85–96)
+        [85, 6, 'Оптика. Преломление. Теория и тестовая часть', 'https://www.youtube.com/watch?v=4b3p7wNgJE8', 'opt', 13, false, false],
+        [86, 6, 'Оптика. Линзы. Теория и тестовая часть', 'https://www.youtube.com/watch?v=WDjhrVTuc0k', 'lens', 13, false, false],
+        [87, 6, 'Оптика. Задачи на соответствие, сложные задачи № 23', 'https://www.youtube.com/watch?v=nGqC38gSBxU', 'lens', 23, true, false],
+        [88, 6, 'Геометрическая оптика. Сложные задачи № 21, 25. Часть 1', 'https://www.youtube.com/watch?v=pxDJoFut5sM', 'lens', 25, true, false],
+        [89, 6, 'Геометрическая оптика. Сложные задачи №25. Часть 2', 'https://www.youtube.com/watch?v=aTBqJV82de8', 'lens', 25, true, false],
+        [90, 6, 'Геометрическая оптика. Сложные задачи №25. Часть 3', 'https://www.youtube.com/watch?v=rCUYapMsLcE', 'lens', 25, true, false],
+        [91, 6, 'МКТ. Повторение', 'https://www.youtube.com/watch?v=23P8W2taAdI', 'mkt', 7, false, false],
+        [92, 6, 'Волновая оптика. Теория и тестовая часть', 'https://www.youtube.com/watch?v=23P8W2taAdI', 'wave', 13, false, false],
+        [93, 6, 'Геометрическая оптика. Сложные задачи № 25 (часть 4)', 'https://www.youtube.com/watch?v=bNEQ1wD372c', 'lens', 25, true, false],
+        [94, 6, 'Гидростатика и колебания. Повторение', 'https://www.youtube.com/watch?v=Q96v4MeElOg', 'hydr', 4, false, false],
+        [95, 6, 'Зачёт по оптике', 'https://www.youtube.com/watch?v=OI1zNjb-Pqw', 'lens', 14, false, true],
+        [96, 6, 'Влажность. Повторение', 'https://www.youtube.com/watch?v=x8pSlB7yNMU', 'hum', 9, false, false],
+
+        // Модуль 7 (97–108)
+        [97, 7, 'СТО, Ядерная физика. Теория и тестовая часть', 'https://rutube.ru/video/66045dc30c48f8ed755b560378f077ad/?t=444&p=Xtu_YsHcEfM1q7HlQoaj9w', 'nuc', 16, false, false],
+        [98, 7, 'Термодинамика. Повторение', 'https://www.youtube.com/watch?v=Wykv1dhFOZ0', 'td', 8, false, false],
+        [99, 7, 'Кванты. Теория и тестовая часть', 'https://www.youtube.com/watch?v=a_qe1wY3bOU', 'quant', 16, false, false],
+        [100, 7, 'Фотоэффект. Теория и тестовая часть', 'https://www.youtube.com/watch?v=SAsyjiV3Iko', 'photo', 17, false, false],
+        [101, 7, 'Зачёты по квантовой и ядерной физике', 'https://www.youtube.com/watch?v=uKfZZFEtdw4', 'quant', 17, false, true],
+        [102, 7, 'Вебинар с экспертом ЕГЭ по физике', 'https://educontent.cloud/watch/b1723953-046d-4d55-aa98-8b7aad2712dc?partner=17', 'p2', 26, true, false],
+        [103, 7, 'Электростатика и постоянный ток. Повторение', 'https://www.youtube.com/watch?v=Wy-oGYB6s4g', 'dc', 12, false, false],
+        [104, 7, 'Погрешность измерений, эксперименты. Задания № 19, 20', 'https://youtu.be/xKAtu8bo-vQ', 'exp', 19, false, false],
+        [105, 7, 'Магнетизм и магнитный поток. Повторение', 'https://youtu.be/YfMSH5PupNU', 'emi', 13, false, false],
+        [106, 7, 'Теоретические утверждения. Задание №18 (часть 1)', 'https://youtu.be/N5xyZ682kfk', 'th18', 18, false, false],
+        [107, 7, 'Законы сохранения. Решение', 'https://educontent.cloud/watch/40fd55eb-c5d9-4292-8270-155d72ae199d?partner=17', 'ene', 26, true, false],
+        [108, 7, 'Теоретические утверждения. Задание 18 (часть 2)', 'https://educontent.cloud/watch/3db20b94-88d0-479a-80ae-a0b57e2d12b2?partner=17', 'th18', 18, false, false]
+    ];
+
+    const LESSONS = RAW_LESSONS.map(r => ({
+        id: r[0], modId: r[1], title: r[2], url: r[3], cat: r[4], egeNum: r[5], isPart2: r[6], isExam: r[7]
+    }));
+
+    // =========================================================================
+    // 3. КОНСПЕКТЫ, ФОРМУЛЫ И ЛОВУШКИ ФИПИ (ВСЁ ПРОХОДИТ ЧЕРЕЗ fmtMath)
+    // =========================================================================
+    const CAT_DATA = {
+        math: {
+            summary: 'Векторы, проекции на оси $OX/OY$, тригонометрия и перевод величин в систему СИ.',
+            notes: [
+                'Если вектор $\\vec{a}$ образует угол $\\alpha$ с осью $OX$, то прилежащая проекция $a_x = \\pm a\\cos\\alpha$, противолежащая $a_y = \\pm a\\sin\\alpha$.',
+                'Перевод скорости: $1\\text{ км/ч} = \\frac{1}{3.6}\\text{ м/с}$. Площади и объёмы: $1\\text{ см}^2 = 10^{-4}\\text{ м}^2$, $1\\text{ л} = 10^{-3}\\text{ м}^3$.'
+            ],
+            traps: ['Не путай $1\\text{ см}^2 = 10^{-4}\\text{ м}^2$ (а не $10^{-2}$).', 'Если стрелка вектора направлена против оси, проекция отрицательна.'],
+            formulas: [
+                ['Проекция на прилежащую ось', 'a_x = a\\cos\\alpha'],
+                ['Проекция на противолежащую ось', 'a_y = a\\sin\\alpha'],
+                ['Модуль вектора', 'a = \\sqrt{a_x^2 + a_y^2}'],
+                ['Перевод км/ч в м/с', 'v = \\frac{v_{\\text{км/ч}}}{3.6}']
+            ]
+        },
+        kin: {
+            summary: 'Равномерное и равноускоренное прямолинейное движение, средняя скорость, вывод формулы без времени.',
+            notes: [
+                'Ускорение $a_x = \\frac{v_x - v_{0x}}{t} \\Rightarrow v_x = v_{0x} + a_x t$. Перемещение равно площади трапеции под $v_x(t)$: $S_x = \\frac{v_{0x}+v_x}{2}t = v_{0x}t + \\frac{a_x t^2}{2}$.',
+                'Исключая время $t = \\frac{v_x - v_{0x}}{a_x}$, получаем формулу без времени: $S_x = \\frac{v_x^2 - v_{0x}^2}{2a_x}$.'
+            ],
+            traps: ['Средняя путевая скорость — это весь путь делить на всё время, а НЕ среднее арифметическое скоростей.'],
+            formulas: [
+                ['Координата (равномерное)', 'x = x_0 + v_x t'],
+                ['Скорость (равноускоренное)', 'v_x = v_{0x} + a_x t'],
+                ['Перемещение (через время)', 'S_x = v_{0x}t + \\frac{a_x t^2}{2}'],
+                ['Перемещение (без времени)', 'S_x = \\frac{v_x^2 - v_{0x}^2}{2a_x}'],
+                ['Средняя путевая скорость', 'v_{\\text{ср}} = \\frac{S_{\\text{весь}}}{t_{\\text{всё}}}']
+            ]
+        },
+        kin_g: {
+            summary: 'Чтение графиков $x(t)$, $v_x(t)$, $a_x(t)$: наклон касательной и площадь под графиком.',
+            notes: [
+                'Наклон графика $x(t)$ даёт проекцию скорости $v_x$. Наклон графика $v_x(t)$ даёт ускорение $a_x$.',
+                'Площадь фигуры между графиком $v_x(t)$ и осью времени равна перемещению (с учётом знака) или пути (сумма модулей площадей).'
+            ],
+            traps: ['Если график $v_x(t)$ пересёк ось $t$, тело развернулось: путь равен сумме площадей, а перемещение — их разности.'],
+            formulas: [
+                ['Ускорение по графику v(t)', 'a_x = \\frac{\\Delta v_x}{\\Delta t}'],
+                ['Перемещение (площадь трапеции)', 'S_x = \\frac{v_{0x} + v_x}{2}t']
+            ]
+        },
+        kin_c: {
+            summary: 'Движение по окружности, угловая скорость, центростремительное ускорение и относительность движения.',
+            notes: [
+                'При равномерном движении по окружности модуль скорости постоянен, но направление меняется — возникает $a_{\\text{ц}} = \\frac{v^2}{R} = \\omega^2 R$.',
+                'Закон сложения скоростей: $\\vec{v}_{\\text{абс}} = \\vec{v}_{\\text{отн}} + \\vec{v}_{\\text{пер}}$.'
+            ],
+            traps: ['Центростремительное ускорение всегда направлено строго к центру окружности, перпендикулярно скорости.'],
+            formulas: [
+                ['Угловая скорость', '\\omega = \\frac{2\\pi}{T} = 2\\pi\\nu'],
+                ['Связь линейной и угловой', 'v = \\omega R = \\frac{2\\pi R}{T}'],
+                ['Центростремительное ускорение', 'a_{\\text{ц}} = \\frac{v^2}{R} = \\omega^2 R = v\\omega'],
+                ['Сложение скоростей', '\\vec{v} = \\vec{v}_1 + \\vec{v}_2']
+            ]
+        },
+        kin_f: {
+            summary: 'Свободное падение и баллистика (бросок под углом к горизонту).',
+            notes: [
+                'По оси $OX$ движение равномерное ($v_x = v_0\\cos\\alpha$), по оси $OY$ — равноускоренное с $a_y = -g$.',
+                'В верхней точке траектории $v_y = 0$, но полная скорость НЕ равна нулю ($v = v_0\\cos\\alpha$).'
+            ],
+            traps: ['Во 2-й части готовые формулы дальности $L$ и высоты $H$ нужно выводить из уравнений $x(t), y(t)$, а не писать сразу!'],
+            formulas: [
+                ['Высота свободного падения', 'h = \\frac{gt^2}{2}'],
+                ['Скорость в конце падения', 'v = \\sqrt{2gh}'],
+                ['Время полёта (баллистика)', 't_{\\text{пол}} = \\frac{2v_0\\sin\\alpha}{g}'],
+                ['Максимальная высота', 'H_{\\max} = \\frac{v_0^2\\sin^2\\alpha}{2g}'],
+                ['Дальность полёта', 'L = \\frac{v_0^2\\sin 2\\alpha}{g}']
+            ]
+        },
+        dyn: {
+            summary: 'Три закона Ньютона, сила тяжести, упругости, трения покоя и скольжения, всемирное тяготение.',
+            notes: [
+                'Второй закон Ньютона: $\\vec{F}_{\\text{рез}} = m\\vec{a}$. Всегда рисуй все силы, направляй ось $OX$ вдоль ускорения и пиши проекции.',
+                'Сила трения покоя равна сдвигающей силе ($F_{\\text{тр.пок}} \\le \\mu N$). Формула $F_{\\text{тр}} = \\mu N$ работает только при скольжении!'
+            ],
+            traps: ['Не пиши автоматически $N = mg$! На наклонной плоскости $N = mg\\cos\\alpha$, а в лифте $N = m(g \\pm a)$.'],
+            formulas: [
+                ['Второй закон Ньютона', '\\vec{F}_{\\text{рез}} = m\\vec{a}'],
+                ['Закон Гука', 'F_{\\text{упр}} = k|\\Delta x|'],
+                ['Сила трения скольжения', 'F_{\\text{тр}} = \\mu N'],
+                ['Закон всемирного тяготения', 'F = G\\frac{m_1 m_2}{r^2}'],
+                ['Первая космическая скорость', 'v_1 = \\sqrt{\\frac{GM}{R}} = \\sqrt{gR}']
+            ]
+        },
+        dyn_k: {
+            summary: 'Кинематические связи в системах с подвижными и неподвижными блоками.',
+            notes: [
+                'Если нить нерастяжима, её полная длина постоянна ($L = \\text{const}$). Продифференцировав длину нити дважды, получаем связь ускорений грузов.',
+                'Для одного подвижного блока с закреплённым концом: перемещение и ускорение свободного конца в 2 раза больше, чем у оси блока ($a_1 = 2a_2$).'
+            ],
+            traps: ['В задаче №26 обязательно обосновывай равенство натяжений невесомостью нити и идеальностью блока, а связь ускорений — нерастяжимостью нити.'],
+            formulas: [
+                ['Невесомая нить', 'T_1 = T_2 = T'],
+                ['Подвижный блок (связь ускорений)', 'a_{\\text{нити}} = 2a_{\\text{блока}}']
+            ]
+        },
+        p2: {
+            summary: 'Правила оформления расчётных задач №22–26 и обоснования в №26 по критериям экспертов ФИПИ.',
+            notes: [
+                'Пять базовых пунктов обоснования №26: 1) ИСО (Земля); 2) материальная точка (поступательное движение); 3) невесомость нити ($T_1=T_2$); 4) нерастяжимость нити ($a_1=a_2$); 5) условия применимости ЗСИ/ЗСЭ.',
+                'Все вновь вводимые буквы должны быть указаны на рисунке или описаны словами.'
+            ],
+            traps: ['Отсутствие рисунка с силами или пояснения новой переменной снимает 1 первичный балл.'],
+            formulas: [
+                ['Критерий №26 (макс. балл)', '1\\text{ (обосн.)} + 3\\text{ (реш.)} = 4\\text{ балла}']
+            ]
+        },
+        imp: {
+            summary: 'Импульс тела, импульс силы, Закон сохранения импульса (ЗСИ) и удары.',
+            notes: [
+                'Второй закон Ньютона в импульсной форме: $\\Delta\\vec{p} = \\vec{F}\\Delta t$.',
+                'Если сумма проекций внешних сил на ось равна нулю, проекция суммарного импульса системы сохраняется.'
+            ],
+            traps: ['Импульс — векторная величина! Всегда проецируй скорости на выбранную ось с учётом знаков.'],
+            formulas: [
+                ['Импульс тела', '\\vec{p} = m\\vec{v}'],
+                ['Импульс силы', '\\Delta\\vec{p} = \\vec{F}\\Delta t'],
+                ['ЗСИ', 'm_1\\vec{v}_1 + m_2\\vec{v}_2 = m_1\\vec{u}_1 + m_2\\vec{u}_2']
+            ]
+        },
+        ene: {
+            summary: 'Работа, мощность, кинетическая и потенциальная энергия, ЗСЭ, КПД и удары.',
+            notes: [
+                'Работа постоянной силы $A = FS\\cos\\alpha$. Изменение полной механической энергии равно работе неконсервативных сил: $\\Delta E_{\\text{мех}} = A_{\\text{тр}} + A_{\\text{внеш}}$.',
+                'При абсолютно неупругом ударе часть энергии уходит в тепло: $Q = E_1 - E_2$.'
+            ],
+            traps: ['Работа силы трения при скольжении всегда отрицательна: $A_{\\text{тр}} = -F_{\\text{тр}}S$.'],
+            formulas: [
+                ['Работа силы', 'A = FS\\cos\\alpha'],
+                ['Мощность', 'N = \\frac{A}{t} = Fv\\cos\\alpha'],
+                ['Кинетическая энергия', 'E_k = \\frac{mv^2}{2} = \\frac{p^2}{2m}'],
+                ['Потенциальная энергия (тяжести)', 'E_p = mgh'],
+                ['Энергия пружины', 'E_p = \\frac{k\\Delta x^2}{2}'],
+                ['КПД', '\\eta = \\frac{A_{\\text{пол}}}{A_{\\text{зат}}}\\cdot 100\\%']
+            ]
+        },
+        stat: {
+            summary: 'Два условия равновесия твёрдого тела, момент силы и правило моментов.',
+            notes: [
+                'Тело в равновесии, если $\\sum \\vec{F} = 0$ и $\\sum M = 0$ относительно любой выбранной оси.',
+                'Выбирай ось вращения в точке приложения неизвестной силы — её плечо станет равно $0$, и она исчезнет из уравнения.'
+            ],
+            traps: ['Плечо $l$ — это кратчайший перпендикуляр от оси до линии действия силы, а не длина стержня!'],
+            formulas: [
+                ['Момент силы', 'M = F\\cdot l'],
+                ['Правило моментов', '\\sum M_{\\text{по час.}} = \\sum M_{\\text{против}}']
+            ]
+        },
+        hydr: {
+            summary: 'Давление жидкости, сообщающиеся сосуды, закон Паскаля и сила Архимеда.',
+            notes: [
+                'Гидростатическое давление $p = \\rho g h$ не зависит от формы сосуда.',
+                'Если тело плавает (не лежит на дне), то $F_A = mg$.'
+            ],
+            traps: ['В законе Архимеда всегда берётся плотность ЖИДКОСТИ и объём ПОГРУЖЁННОЙ части тела.'],
+            formulas: [
+                ['Давление твёрдого тела', 'p = \\frac{F}{S}'],
+                ['Гидростатическое давление', 'p = \\rho g h'],
+                ['Закон Архимеда', 'F_A = \\rho_{\\text{ж}} g V_{\\text{погр}}'],
+                ['Гидравлический пресс', '\\frac{F_1}{S_1} = \\frac{F_2}{S_2}']
+            ]
+        },
+        osc: {
+            summary: 'Гармонические колебания, математический и пружинный маятники, механические волны.',
+            notes: [
+                'Период математического маятника $T = 2\\pi\\sqrt{\\frac{l}{g}}$ не зависит от массы, а пружинного $T = 2\\pi\\sqrt{\\frac{m}{k}}$ не зависит от $g$.',
+                'За один период $T$ маятник проходит путь $4A$.'
+            ],
+            traps: ['Период колебаний энергии ($E_k, E_p$) в 2 раза меньше периода колебаний координаты: $T_E = T/2$.'],
+            formulas: [
+                ['Координата колебаний', 'x(t) = A\\cos(\\omega t + \\varphi_0)'],
+                ['Максимальная скорость', 'v_{\\max} = \\omega A'],
+                ['Математический маятник', 'T = 2\\pi\\sqrt{\\frac{l}{g}}'],
+                ['Пружинный маятник', 'T = 2\\pi\\sqrt{\\frac{m}{k}}'],
+                ['Длина волны', '\\lambda = vT = \\frac{v}{\\nu}']
+            ]
+        },
+        mkt: {
+            summary: 'Основное уравнение МКТ, температура, концентрация и уравнение Менделеева-Клапейрона.',
+            notes: [
+                'Абсолютная температура — мера средней кинетической энергии молекул: $\\overline{E_k} = \\frac{3}{2}kT$.',
+                'Уравнение состояния идеального газа: $pV = \\nu RT = \\frac{m}{M}RT$.'
+            ],
+            traps: ['Температура в формулах МКТ всегда в Кельвинах ($T = t + 273$)!'],
+            formulas: [
+                ['Количество вещества', '\\nu = \\frac{N}{N_A} = \\frac{m}{M}'],
+                ['Основное уравнение МКТ', 'p = \\frac{2}{3}n\\overline{E_k} = nkT'],
+                ['Средняя энергия молекулы', '\\overline{E_k} = \\frac{3}{2}kT'],
+                ['Менделеев-Клапейрон', 'pV = \\nu RT'],
+                ['Закон Дальтона', 'p = p_1 + p_2 + \\dots']
+            ]
+        },
+        iso: {
+            summary: 'Изотермический, изобарный и изохорный процессы, перестроение графиков в осях $pV, pT, VT$.',
+            notes: [
+                'При постоянной массе газа $\\frac{pV}{T} = \\text{const}$.',
+                'Изобара на графике $V(T)$ и изохора на $p(T)$ — прямые, продолжения которых проходят через начало координат $(0; 0)$.'
+            ],
+            traps: ['Если прямая в осях $p(T)$ не проходит через начало координат, это НЕ изохора!'],
+            formulas: [
+                ['Объединённый газовый закон', '\\frac{p_1 V_1}{T_1} = \\frac{p_2 V_2}{T_2}'],
+                ['Бойль-Мариотт (T=const)', 'p_1 V_1 = p_2 V_2'],
+                ['Гей-Люссак (p=const)', '\\frac{V_1}{T_1} = \\frac{V_2}{T_2}'],
+                ['Шарль (V=const)', '\\frac{p_1}{T_1} = \\frac{p_2}{T_2}']
+            ]
+        },
+        hum: {
+            summary: 'Насыщенный пар, относительная влажность воздуха, конденсация и кипение.',
+            notes: [
+                'Относительная влажность $\\varphi = \\frac{p}{p_{\\text{н}}}\\cdot 100\\%$ не может превышать $100\\%$.',
+                'Давление насыщенного пара $p_{\\text{н}}$ зависит только от температуры. При $100^\\circ\\text{C}$ для воды $p_{\\text{н}} = 10^5\\text{ Па}$.'
+            ],
+            traps: ['При изотермическом сжатии влажного воздуха, если расчёт дал $\\varphi > 100\\%$, значит, влажность стала ровно $100\\%$, а лишний пар сконденсировался!'],
+            formulas: [
+                ['Относительная влажность', '\\varphi = \\frac{p}{p_{\\text{н}}}\\cdot 100\\% = \\frac{\\rho}{\\rho_{\\text{н}}}\\cdot 100\\%']
+            ]
+        },
+        cal: {
+            summary: 'Нагревание, плавление, парообразование, сгорание топлива и уравнение теплового баланса.',
+            notes: [
+                'В теплоизолированной системе сумма всех теплот равна нулю: $\\sum Q_i = 0$.',
+                'Во время плавления и кипения температура вещества остаётся постоянной.'
+            ],
+            traps: ['При смешивании льда и воды всегда проверяй, хватит ли энергии воды на полное плавление льда.'],
+            formulas: [
+                ['Нагревание / охлаждение', 'Q = cm\\Delta t'],
+                ['Плавление', 'Q = \\lambda m'],
+                ['Парообразование', 'Q = Lm'],
+                ['Сгорание топлива', 'Q = qm']
+            ]
+        },
+        td: {
+            summary: 'Внутренняя энергия, 1-й закон термодинамики, работа газа, адиабата, тепловые машины и цикл Карно.',
+            notes: [
+                'Первый закон термодинамики: $Q = \\Delta U + A$. Для одноатомного газа $U = \\frac{3}{2}\\nu RT = \\frac{3}{2}pV$.',
+                'Работа газа равна площади под графиком $p(V)$. В адиабатном процессе $Q = 0 \\Rightarrow A = -\\Delta U$.'
+            ],
+            traps: ['В знаменателе КПД цикла стоит ТОЛЬКО теплота, ПОЛУЧЕННАЯ от нагревателя ($Q > 0$)!'],
+            formulas: [
+                ['Внутренняя энергия (одноатом.)', 'U = \\frac{3}{2}\\nu RT = \\frac{3}{2}pV'],
+                ['Первый закон термодинамики', 'Q = \\Delta U + A'],
+                ['Работа при p = const', 'A = p\\Delta V = \\nu R\\Delta T'],
+                ['КПД тепловой машины', '\\eta = \\frac{A}{Q_{\\text{н}}} = \\frac{Q_{\\text{н}} - |Q_{\\text{х}}|}{Q_{\\text{н}}}'],
+                ['КПД цикла Карно', '\\eta_{\\text{Карно}} = \\frac{T_{\\text{н}} - T_{\\text{х}}}{T_{\\text{н}}}']
+            ]
+        },
+        el: {
+            summary: 'Закон Кулона, напряжённость, принцип суперпозиции, потенциал и работа электрического поля.',
+            notes: [
+                'Сила взаимодействия точечных зарядов $F = k\\frac{|q_1||q_2|}{\\varepsilon r^2}$, напряжённость $\\vec{E} = \\frac{\\vec{F}}{q}$.',
+                'Работа поля не зависит от траектории: $A = q(\\varphi_1 - \\varphi_2) = qU$.'
+            ],
+            traps: ['Внутри проводника электростатическое поле отсутствует ($E = 0$), а потенциал всех точек проводника одинаков.'],
+            formulas: [
+                ['Закон Кулона', 'F = k\\frac{|q_1||q_2|}{\\varepsilon r^2}'],
+                ['Напряжённость поля', 'E = \\frac{F}{|q|} = k\\frac{|Q|}{\\varepsilon r^2}'],
+                ['Потенциал точечного заряда', '\\varphi = k\\frac{Q}{\\varepsilon r}'],
+                ['Работа электрического поля', 'A = qU'],
+                ['Однородное поле', 'U = Ed']
+            ]
+        },
+        cap: {
+            summary: 'Плоский конденсатор, электроёмкость, диэлектрики, энергия и цепи с конденсаторами.',
+            notes: [
+                'Если конденсатор ПОДКЛЮЧЁН к источнику — постоянно напряжение $U = \\text{const}$. Если ОТКЛЮЧЁН — постоянен заряд $q = \\text{const}$.',
+                'В цепи постоянного тока после зарядки ток через ветвь с конденсатором равен нулю.'
+            ],
+            traps: ['При раздвижении пластин отключённого конденсатора его энергия $W = \\frac{q^2}{2C}$ РАСТЁТ!'],
+            formulas: [
+                ['Ёмкость конденсатора', 'C = \\frac{q}{U}'],
+                ['Плоский конденсатор', 'C = \\frac{\\varepsilon\\varepsilon_0 S}{d}'],
+                ['Энергия конденсатора', 'W = \\frac{CU^2}{2} = \\frac{qU}{2} = \\frac{q^2}{2C}']
+            ]
+        },
+        dc: {
+            summary: 'Закон Ома для участка и полной цепи, соединения резисторов, закон Джоуля-Ленца и КПД.',
+            notes: [
+                'Для замкнутой цепи $I = \\frac{\\mathcal{E}}{R+r}$, напряжение на клеммах источника $U = \\mathcal{E} - Ir$.',
+                'Последовательно: $R = R_1 + R_2$; параллельно: $\\frac{1}{R} = \\frac{1}{R_1} + \\frac{1}{R_2}$.'
+            ],
+            traps: ['Идеальный амперметр имеет $R_A = 0$, идеальный вольтметр — $R_V = \\infty$.'],
+            formulas: [
+                ['Сопротивление проводника', 'R = \\rho\\frac{l}{S}'],
+                ['Закон Ома (участок)', 'I = \\frac{U}{R}'],
+                ['Закон Ома (полная цепь)', 'I = \\frac{\\mathcal{E}}{R + r}'],
+                ['Напряжение на источнике', 'U = \\mathcal{E} - Ir'],
+                ['Мощность тока', 'P = IU = I^2R = \\frac{U^2}{R}'],
+                ['Закон Джоуля-Ленца', 'Q = I^2Rt']
+            ]
+        },
+        mag: {
+            summary: 'Магнитное поле, правило буравчика, силы Ампера и Лоренца, движение заряда по окружности.',
+            notes: [
+                'Направление сил Ампера и Лоренца ищем по правилу левой руки (для отрицательного заряда 4 пальца против скорости).',
+                'Сила Лоренца перпендикулярна скорости, работы не совершает и закручивает частицу по окружности $R = \\frac{mv}{|q|B}$.'
+            ],
+            traps: ['Вектор магнитной индукции $\\vec{B}$ входит в ладонь левой руки!'],
+            formulas: [
+                ['Сила Ампера', 'F_A = BIl\\sin\\alpha'],
+                ['Сила Лоренца', 'F_{\\text{л}} = |q|vB\\sin\\alpha'],
+                ['Радиус окружности в поле B', 'R = \\frac{mv}{|q|B}']
+            ]
+        },
+        emi: {
+            summary: 'Магнитный поток, закон Фарадея, правило Ленца, ЭДС в движущемся проводнике и самоиндукция.',
+            notes: [
+                'Магнитный поток $\\Phi = BS\\cos\\alpha$, где $\\alpha$ — угол между $\\vec{B}$ и НОРМАЛЬЮ к рамке.',
+                'Закон электромагнитной индукции Фарадея: $|\\mathcal{E}_i| = |\\frac{\\Delta\\Phi}{\\Delta t}|$.'
+            ],
+            traps: ['Не путай угол с плоскостью рамки и угол с нормалью к рамке!'],
+            formulas: [
+                ['Магнитный поток', '\\Phi = BS\\cos\\alpha'],
+                ['Закон Фарадея', '\\mathcal{E}_i = -\\frac{\\Delta\\Phi}{\\Delta t}'],
+                ['ЭДС в движущемся стержне', '\\mathcal{E}_i = Bvl\\sin\\alpha'],
+                ['ЭДС самоиндукции', '\\mathcal{E}_{si} = -L\\frac{\\Delta I}{\\Delta t}'],
+                ['Энергия катушки', 'W_L = \\frac{LI^2}{2}']
+            ]
+        },
+        lc: {
+            summary: 'Колебательный контур, формула Томсона, превращения энергии и электромагнитные волны.',
+            notes: [
+                'В идеальном LC-контуре максимальная энергия конденсатора равна максимальной энергии катушки: $\\frac{CU_m^2}{2} = \\frac{LI_m^2}{2}$.',
+                'Период колебаний задаётся формулой Томсона: $T = 2\\pi\\sqrt{LC}$.'
+            ],
+            traps: ['Период колебаний энергии в контуре в 2 раза меньше периода Томсона ($T_W = T/2$).'],
+            formulas: [
+                ['Формула Томсона', 'T = 2\\pi\\sqrt{LC}'],
+                ['ЗСЭ в LC-контуре', '\\frac{CU_m^2}{2} = \\frac{LI_m^2}{2}'],
+                ['Длина ЭМ-волны', '\\lambda = cT = \\frac{c}{\\nu}']
+            ]
+        },
+        opt: {
+            summary: 'Законы отражения и преломления света (Снеллиуса), полное внутреннее отражение.',
+            notes: [
+                'Закон Снеллиуса: $n_1\\sin\\alpha = n_2\\sin\\gamma$. Скорость света в среде $v = \\frac{c}{n}$.',
+                'Полное внутреннее отражение возможно только при переходе из оптически более плотной среды в менее плотную ($n_1 > n_2$).'
+            ],
+            traps: ['Все углы в оптике отсчитываются от ПЕРПЕНДИКУЛЯРА к границе раздела сред!'],
+            formulas: [
+                ['Закон Снеллиуса', 'n_1\\sin\\alpha = n_2\\sin\\gamma'],
+                ['Показатель преломления', 'n = \\frac{c}{v}'],
+                ['Предельный угол отражения', '\\sin\\alpha_0 = \\frac{n_2}{n_1}']
+            ]
+        },
+        lens: {
+            summary: 'Тонкие собирающие и рассеивающие линзы, построение изображений и формула тонкой линзы.',
+            notes: [
+                'Формула тонкой линзы: $\\pm\\frac{1}{F} = \\frac{1}{d} \\pm \\frac{1}{f}$. Для рассеивающей линзы ставим $-\\frac{1}{F}$ и $-\\frac{1}{f}$.',
+                'Линейное увеличение $\\Gamma = \\frac{H}{h} = \\frac{|f|}{d}$.'
+            ],
+            traps: ['Если предмет находится ближе фокуса собирающей линзы ($d < F$), изображение мнимое — ставь знак «минус» перед $\\frac{1}{f}$!'],
+            formulas: [
+                ['Оптическая сила', 'D = \\pm\\frac{1}{F}'],
+                ['Формула тонкой линзы', '\\pm\\frac{1}{F} = \\frac{1}{d} \\pm \\frac{1}{f}'],
+                ['Увеличение линзы', '\\Gamma = \\frac{H}{h} = \\frac{|f|}{d}']
+            ]
+        },
+        wave: {
+            summary: 'Интерференция, дифракционная решётка и дисперсия света.',
+            notes: [
+                'Условие максимума интерференции: $\\Delta d = k\\lambda$. Формула дифракционной решётки: $d\\sin\\varphi = k\\lambda$.',
+                'Максимальный порядок спектра $k_{\\max} = \\lfloor d / \\lambda \\rfloor$.'
+            ],
+            traps: ['В дифракционной решётке красный свет отклоняется сильнее фиолетового, а в призме — наоборот!'],
+            formulas: [
+                ['Максимум интерференции', '\\Delta d = k\\lambda'],
+                ['Дифракционная решётка', 'd\\sin\\varphi = k\\lambda']
+            ]
+        },
+        nuc: {
+            summary: 'Основы СТО, состав ядра, альфа- и бета-распады, период полураспада, энергия связи.',
+            notes: [
+                'В ядре $^A_Z X$: $Z$ протонов и $N = A - Z$ нейтронов. В ядерных реакциях сохраняются суммы верхних и нижних индексов.',
+                'Закон радиоактивного распада (сколько ядер ОСТАЛОСЬ): $N = N_0 \\cdot 2^{-t/T}$.'
+            ],
+            traps: ['Внимательно читай: спрашивают сколько ядер ОСТАЛОСЬ ($N$) или сколько РАСПАЛОСЬ ($N_0 - N$)!'],
+            formulas: [
+                ['Число нейтронов', 'N_n = A - Z'],
+                ['Закон радиоактивного распада', 'N = N_0 \\cdot 2^{-t/T}'],
+                ['Энергия связи ядра', 'E_{\\text{св}} = \\Delta m c^2']
+            ]
+        },
+        quant: {
+            summary: 'Фотоны, энергия и импульс кванта, постулаты Бора и энергетические уровни атома.',
+            notes: [
+                'Энергия фотона $E = h\\nu = \\frac{hc}{\\lambda}$, импульс $p = \\frac{h}{\\lambda} = \\frac{E}{c}$.',
+                'При переходе электрона на нижний уровень излучается фотон с энергией $h\\nu = E_n - E_m$.'
+            ],
+            traps: ['Чем больше длина волны $\\lambda$, тем МЕНЬШЕ энергия и импульс фотона.'],
+            formulas: [
+                ['Энергия фотона', 'E = h\\nu = \\frac{hc}{\\lambda}'],
+                ['Импульс фотона', 'p = \\frac{h}{\\lambda} = \\frac{E}{c}'],
+                ['Постулат Бора', 'h\\nu = E_n - E_m']
+            ]
+        },
+        photo: {
+            summary: 'Уравнение Эйнштейна для фотоэффекта, красная граница и запирающее напряжение.',
+            notes: [
+                'Уравнение Эйнштейна: $h\\nu = A_{\\text{вых}} + E_{k\\max} = A_{\\text{вых}} + eU_{\\text{з}}$.',
+                'Работа выхода $A_{\\text{вых}}$ зависит только от металла, а ток насыщения пропорционален числу фотонов (интенсивности).'
+            ],
+            traps: ['Увеличение яркости (интенсивности) света НЕ меняет максимальную кинетическую энергию электронов и запирающее напряжение!'],
+            formulas: [
+                ['Уравнение Эйнштейна', 'h\\nu = A_{\\text{вых}} + \\frac{mv_{\\max}^2}{2}'],
+                ['Запирающее напряжение', 'E_{k\\max} = eU_{\\text{з}}'],
+                ['Красная граница', 'A_{\\text{вых}} = h\\nu_{\\min} = \\frac{hc}{\\lambda_{\\max}}']
+            ]
+        },
+        exp: {
+            summary: 'Задания №19 и №20: погрешность прямых измерений, цена деления и планирование эксперимента.',
+            notes: [
+                'В задании №19 количество знаков после запятой в измерении должно совпадать с количеством знаков после запятой в погрешности.',
+                'В задании №20 для изучения зависимости от параметра $X$ выбираем две установки, где $X$ разный, а ВСЕ остальные параметры одинаковы!'
+            ],
+            traps: ['В бланке ЕГЭ №19 число и погрешность пишутся слитно без пробелов и без знака «±»!'],
+            formulas: [
+                ['Цена деления шкалы', 'c = \\frac{A_2 - A_1}{n}']
+            ]
+        },
+        th18: {
+            summary: 'Задание №18: выбор всех верных теоретических утверждений по всем разделам физики.',
+            notes: [
+                'В задании №18 всегда либо 2, либо 3 верных утверждения (по одному из каждого раздела физики).',
+                'Проверяй каждое слово: формулировки «всегда», «не зависит», «прямо пропорционально» часто содержат скрытую ловушку.'
+            ],
+            traps: ['Не путай слова «увеличивается» и «прямо пропорционально»!'],
+            formulas: [
+                ['Формат ответа №18', '2\\text{ или }3\\text{ цифры в любом порядке}']
+            ]
+        }
+    };
+
+    const ALL_FORMULAS = [];
+    const seenFormulaTex = new Set();
+    LESSONS.forEach(l => {
+        const c = CAT_DATA[l.cat];
+        if (!c) return;
+        c.formulas.forEach(([name, tex]) => {
+            if (!seenFormulaTex.has(tex)) {
+                seenFormulaTex.add(tex);
+                ALL_FORMULAS.push({ id: `f_${ALL_FORMULAS.length}`, modId: l.modId, lessonId: l.id, cat: l.cat, name, tex });
+            }
+        });
+    });
+
+    // =========================================================================
+    // 4. РАСШИРЕННЫЙ ГЕНЕРАТОР ЗАДАЧ ФИПИ (МЕХАНИКА, МКТ, SVG-ГРАФИКИ И ДР.)
+    // =========================================================================
+    function rnd(min, max) { return Math.floor(Math.random() * (max - min + 1)) + min; }
+    function rAns(v) { return String(Math.round(v * 100) / 100); }
+
+    // Динамический SVG-график v_x(t) или p(V)
+    function svgLineGraph(xLabel, yLabel, x1, y1, x2, y2, color = '#34D399') {
+        return `<svg viewBox="0 0 240 120" class="w-full max-w-[260px] h-auto my-2 bg-[#131314] rounded-xl border border-[#2F3136]">
+            <line x1="34" y1="100" x2="225" y2="100" stroke="#9AA0A6" stroke-width="1.2"/>
+            <line x1="34" y1="100" x2="34" y2="12" stroke="#9AA0A6" stroke-width="1.2"/>
+            <line x1="40" y1="78" x2="205" y2="28" stroke="${color}" stroke-width="2.5"/>
+            <circle cx="40" cy="78" r="3.5" fill="${color}"/>
+            <circle cx="205" cy="28" r="3.5" fill="${color}"/>
+            <line x1="205" y1="28" x2="205" y2="100" stroke="#2F3136" stroke-dasharray="3,3"/>
+            <line x1="34" y1="28" x2="205" y2="28" stroke="#2F3136" stroke-dasharray="3,3"/>
+            <text x="218" y="114" fill="#9AA0A6" font-size="10">${xLabel}</text>
+            <text x="8" y="18" fill="#9AA0A6" font-size="10">${yLabel}</text>
+            <text x="8" y="81" fill="#E3E3E3" font-size="10">${y1}</text>
+            <text x="8" y="31" fill="#E3E3E3" font-size="10">${y2}</text>
+            <text x="36" y="114" fill="#E3E3E3" font-size="10">${x1}</text>
+            <text x="198" y="114" fill="#E3E3E3" font-size="10">${x2}</text>
+        </svg>`;
+    }
+
+    function generateTaskForLesson(lesson) {
+        const gens = {
+            math: [
+                () => { const v = rnd(2, 10) * 18; return { q: `Переведите скорость $${v}\\text{ км/ч}$ в м/с.`, a: rAns(v/3.6), h: 'Разделите на 3.6.', s: `$v = \\frac{${v}}{3.6} = ${v/3.6}\\text{ м/с}$.`, d: 'База' }; },
+                () => { const f = rnd(2, 10) * 2; return { q: `Сила $F = ${f}\\text{ Н}$ направлена под углом $60^\\circ$ к оси $OX$. Найдите проекцию $F_x$ (в Н).`, a: rAns(f*0.5), h: '$F_x = F\\cos 60^\\circ$.', s: `$F_x = ${f} \\cdot 0.5 = ${f*0.5}\\text{ Н}$.`, d: 'ЕГЭ' }; },
+                () => { const ax = 3 * rnd(1, 4), ay = 4 * (ax / 3); return { q: `Проекции вектора силы на оси равны $F_x = ${ax}\\text{ Н}$ и $F_y = ${ay}\\text{ Н}$. Найдите модуль силы $F$ (в Н).`, a: String(5 * (ax / 3)), h: '$F = \\sqrt{F_x^2 + F_y^2}$.', s: `$F = \\sqrt{${ax}^2 + ${ay}^2} = ${5 * (ax / 3)}\\text{ Н}$.`, d: 'База' }; }
+            ],
+            kin: [
+                () => { const v0 = rnd(2, 10), a = rnd(1, 5), t = rnd(2, 8); return { q: `Тело движется с $v_0 = ${v0}\\text{ м/с}$ и ускорением $a = ${a}\\text{ м/с}^2$. Найдите скорость через $t = ${t}\\text{ с}$ (в м/с).`, a: String(v0+a*t), h: '$v = v_0 + at$.', s: `$v = ${v0} + ${a}\\cdot${t} = ${v0+a*t}\\text{ м/с}$.`, d: 'База' }; },
+                () => { const v0 = rnd(2, 8), a = rnd(2, 6), t = rnd(2, 6); return { q: `Найдите путь тела за $t = ${t}\\text{ с}$, если $v_0 = ${v0}\\text{ м/с}$, $a = ${a}\\text{ м/с}^2$ (в м).`, a: rAns(v0*t + a*t*t/2), h: '$S = v_0t + \\frac{at^2}{2}$.', s: `$S = ${v0}\\cdot${t} + \\frac{${a}\\cdot${t}^2}{2} = ${rAns(v0*t+a*t*t/2)}\\text{ м}$.`, d: 'ЕГЭ' }; },
+                () => { const v0 = rnd(6, 16), a = 2; return { q: `Автомобиль тормозит с начальной скорости $v_0 = ${v0}\\text{ м/с}$ с ускорением $a = ${a}\\text{ м/с}^2$ до полной остановки. Найдите тормозной путь (в м).`, a: rAns(v0*v0/(2*a)), h: '$S = \\frac{v_0^2}{2a}$.', s: `$S = \\frac{${v0}^2}{2\\cdot${a}} = ${rAns(v0*v0/(2*a))}\\text{ м}$.`, d: 'ЕГЭ' }; },
+                () => { const s1 = rnd(20, 60), s2 = rnd(30, 80), t1 = rnd(2, 5), t2 = rnd(3, 5); return { q: `Первые $${s1}\\text{ м}$ велосипедист проехал за $${t1}\\text{ с}$, а следующие $${s2}\\text{ м}$ — за $${t2}\\text{ с}$. Найдите среднюю путевую скорость (в м/с).`, a: rAns((s1+s2)/(t1+t2)), h: '$v_{\\text{ср}} = \\frac{S_1+S_2}{t_1+t2}$.', s: `$v_{\\text{ср}} = \\frac{${s1}+${s2}}{${t1}+${t2}} = ${rAns((s1+s2)/(t1+t2))}\\text{ м/с}$.`, d: 'ЕГЭ' }; }
+            ],
+            kin_g: [
+                () => { const v1 = rnd(2, 8), v2 = v1 + rnd(4, 12), t = rnd(2, 6); return { q: `По графику $v_x(t)$ найдите путь тела за $t = ${t}\\text{ с}$ (в м). ${svgLineGraph('t, с', 'v, м/с', 0, v1, t, v2, '#34D399')}`, a: rAns((v1+v2)/2*t), h: 'Площадь трапеции под графиком $v_x(t)$.', s: `$S = \\frac{${v1}+${v2}}{2}\\cdot${t} = ${rAns((v1+v2)/2*t)}\\text{ м}$.`, d: 'ЕГЭ' }; },
+                () => { const v1 = rnd(2, 6), a = rnd(2, 5), t = rnd(2, 5), v2 = v1 + a*t; return { q: `По графику $v_x(t)$ определите модуль ускорения тела (в $\\text{м/с}^2$). ${svgLineGraph('t, с', 'v, м/с', 0, v1, t, v2, '#FBBF24')}`, a: String(a), h: '$a_x = \\frac{v_2 - v_1}{t}$.', s: `$a_x = \\frac{${v2}-${v1}}{${t}} = ${a}\\text{ м/с}^2$.`, d: 'База' }; }
+            ],
+            kin_c: [
+                () => { const v = rnd(4, 12), r = rnd(2, 8); return { q: `Точка движется по окружности $R = ${r}\\text{ м}$ со скоростью $v = ${v}\\text{ м/с}$. Найдите центростремительное ускорение (в $\\text{м/с}^2$).`, a: rAns(v*v/r), h: '$a_{\\text{ц}} = \\frac{v^2}{R}$.', s: `$a_{\\text{ц}} = \\frac{${v}^2}{${r}} = ${rAns(v*v/r)}\\text{ м/с}^2$.`, d: 'База' }; },
+                () => { const v1 = rnd(10, 20), v2 = rnd(5, 15); return { q: `Два автомобиля едут навстречу друг другу со скоростями $v_1 = ${v1}\\text{ м/с}$ и $v_2 = ${v2}\\text{ м/с}$. Чему равен модуль скорости первого относительно второго (в м/с)?`, a: String(v1+v2), h: 'При встречном движении скорости складываются.', s: `$v_{\\text{отн}} = ${v1} + ${v2} = ${v1+v2}\\text{ м/с}$.`, d: 'База' }; }
+            ],
+            kin_f: [
+                () => { const t = rnd(2, 6); return { q: `Камень свободно падает без начальной скорости $t = ${t}\\text{ с}$. С какой высоты он упал ($g = 10\\text{ м/с}^2$)?`, a: String(5*t*t), h: '$h = \\frac{gt^2}{2}$.', s: `$h = \\frac{10\\cdot${t}^2}{2} = ${5*t*t}\\text{ м}$.`, d: 'ЕГЭ' }; },
+                () => { const v0 = rnd(10, 30); return { q: `Тело бросили вертикально вверх со скоростью $v_0 = ${v0}\\text{ м/с}$. Через сколько секунд оно достигнет верхней точки ($g = 10\\text{ м/с}^2$)?`, a: rAns(v0/10), h: '$t = \\frac{v_0}{g}$.', s: `$t = \\frac{${v0}}{10} = ${rAns(v0/10)}\\text{ с}$.`, d: 'ЕГЭ' }; }
+            ],
+            dyn: [
+                () => { const m = rnd(2, 10), a = rnd(2, 8); return { q: `Тело массой $m = ${m}\\text{ кг}$ движется с ускорением $a = ${a}\\text{ м/с}^2$. Найдите модуль равнодействующей силы (в Н).`, a: String(m*a), h: '$F = ma$.', s: `$F = ${m}\\cdot${a} = ${m*a}\\text{ Н}$.`, d: 'База' }; },
+                () => { const m = rnd(2, 10), mu = rnd(1, 5)/10; return { q: `Брусок массой $m = ${m}\\text{ кг}$ скользит по горизонтальной поверхности ($\\mu = ${mu}$). Найдите силу трения (в Н, $g = 10\\text{ м/с}^2$).`, a: rAns(mu*m*10), h: '$F_{\\text{тр}} = \\mu mg$.', s: `$F_{\\text{тр}} = ${mu}\\cdot${m}\\cdot 10 = ${rAns(mu*m*10)}\\text{ Н}$.`, d: 'ЕГЭ' }; },
+                () => { const m = 5, mu = 0.4, f = rnd(5, 15); return { q: `Ловушка ФИПИ! На покоящийся брусок $m = ${m}\\text{ кг}$ ($\\mu = ${mu}$) действует горизонтальная сила $F = ${f}\\text{ Н}$. Найдите силу трения (в Н, $g = 10\\text{ м/с}^2$).`, a: String(f), h: 'Сначала проверь $\\mu mg = 20\\text{ Н}$. Сила $F$ меньше, значит брусок покоится!', s: `Так как $F = ${f}\\text{ Н} < \\mu mg = 20\\text{ Н}$, действует трение покоя: $F_{\\text{тр}} = F = ${f}\\text{ Н}$.`, d: 'Профи' }; }
+            ],
+            dyn_k: [
+                () => { const a2 = rnd(1, 5); return { q: `В системе с одним подвижным блоком ось блока поднимается с ускорением $a = ${a2}\\text{ м/с}^2$. С каким ускорением движется свободный конец нити (в $\\text{м/с}^2$)?`, a: String(a2*2), h: 'Кинематическая связь подвижного блока: $a_1 = 2a_2$.', s: `$a_1 = 2\\cdot${a2} = ${a2*2}\\text{ м/с}^2$.`, d: 'Профи' }; }
+            ],
+            p2: [
+                () => ({ q: `Сколько первичных баллов максимально дают за задачу №26 (включая обоснование)?`, a: '4', h: '1 балл за обоснование + 3 за решение.', s: 'Максимум 4 первичных балла.', d: 'База' })
+            ],
+            imp: [
+                () => { const m1 = rnd(2, 6), v1 = rnd(4, 10), m2 = rnd(2, 6); return { q: `Тележка $m_1 = ${m1}\\text{ кг}$ ($v_1 = ${v1}\\text{ м/с}$) неупруго сцепляется с покоящейся тележкой $m_2 = ${m2}\\text{ кг}$. Найдите их общую скорость (в м/с).`, a: rAns(m1*v1/(m1+m2)), h: '$m_1v_1 = (m_1+m_2)u$.', s: `$u = \\frac{${m1}\\cdot${v1}}{${m1+m2}} = ${rAns(m1*v1/(m1+m2))}\\text{ м/с}$.`, d: 'ЕГЭ' }; },
+                () => { const f = rnd(5, 20), t = rnd(2, 6); return { q: `На тело в течение $t = ${t}\\text{ с}$ действует постоянная сила $F = ${f}\\text{ Н}$. Найдите модуль изменения импульса тела (в $\\text{кг}\\cdot\\text{м/с}$).`, a: String(f*t), h: '$\\Delta p = F\\Delta t$.', s: `$\\Delta p = ${f}\\cdot${t} = ${f*t}\\text{ кг}\\cdot\\text{м/с}$.`, d: 'База' }; }
+            ],
+            ene: [
+                () => { const m = rnd(2, 8), v = rnd(3, 12); return { q: `Найдите кинетическую энергию тела массой $m = ${m}\\text{ кг}$ при скорости $v = ${v}\\text{ м/с}$ (в Дж).`, a: rAns(m*v*v/2), h: '$E_k = \\frac{mv^2}{2}$.', s: `$E_k = \\frac{${m}\\cdot${v}^2}{2} = ${rAns(m*v*v/2)}\\text{ Дж}$.`, d: 'База' }; },
+                () => { const k = rnd(2, 8)*100, x = rnd(2, 5)/10; return { q: `Пружину жёсткостью $k = ${k}\\text{ Н/м}$ сжали на $\\Delta x = ${x}\\text{ м}$. Найдите её потенциальную энергию (в Дж).`, a: rAns(k*x*x/2), h: '$E_p = \\frac{k\\Delta x^2}{2}$.', s: `$E_p = \\frac{${k}\\cdot${x}^2}{2} = ${rAns(k*x*x/2)}\\text{ Дж}$.`, d: 'ЕГЭ' }; }
+            ],
+            stat: [
+                () => { const f1 = rnd(10, 40), l1 = rnd(2, 6), l2 = rnd(2, 5); return { q: `К плечу рычага $l_1 = ${l1}\\text{ м}$ приложена сила $F_1 = ${f1}\\text{ Н}$. Какая сила $F_2$ уравновесит рычаг на плече $l_2 = ${l2}\\text{ м}$?`, a: rAns(f1*l1/l2), h: '$F_1l_1 = F_2l_2$.', s: `$F_2 = \\frac{${f1}\\cdot${l1}}{${l2}} = ${rAns(f1*l1/l2)}\\text{ Н}$.`, d: 'База' }; }
+            ],
+            hydr: [
+                () => { const h = rnd(2, 12); return { q: `Найдите гидростатическое давление воды ($\\rho = 1000\\text{ кг/м}^3$) на глубине $h = ${h}\\text{ м}$ (в кПа).`, a: String(h*10), h: '$p = \\rho g h$.', s: `$p = 1000\\cdot 10\\cdot ${h} = ${h*10}\\text{ кПа}$.`, d: 'ЕГЭ' }; },
+                () => { const m = rnd(2, 10); return { q: `Деревянный брусок массой $m = ${m}\\text{ кг}$ плавает на поверхности воды. Чему равна сила Архимеда (в Н, $g = 10\\text{ м/с}^2$)?`, a: String(m*10), h: 'При плавании $F_A = mg$.', s: `$F_A = ${m}\\cdot 10 = ${m*10}\\text{ Н}$.`, d: 'ЕГЭ' }; }
+            ],
+            osc: [
+                () => { const v = rnd(2, 8)*10, f = rnd(2, 5); return { q: `Скорость волны $v = ${v}\\text{ м/с}$, частота $\\nu = ${f}\\text{ Гц}$. Найдите длину волны (в м).`, a: rAns(v/f), h: '$\\lambda = \\frac{v}{\\nu}$.', s: `$\\lambda = \\frac{${v}}{${f}} = ${rAns(v/f)}\\text{ м}$.`, d: 'База' }; },
+                () => { const t = rnd(2, 8); return { q: `Период колебаний пружинного маятника $T = ${t}\\text{ с}$. Чему равен период колебаний его кинетической энергии (в с)?`, a: rAns(t/2), h: '$T_E = \\frac{T}{2}$.', s: `$T_E = \\frac{${t}}{2} = ${rAns(t/2)}\\text{ с}$.`, d: 'ЕГЭ' }; }
+            ],
+            mkt: [
+                () => { const t1 = rnd(200, 350), p1 = rnd(100, 300); return { q: `При $V = \\text{const}$ давление газа при $T_1 = ${t1}\\text{ К}$ равно $p_1 = ${p1}\\text{ кПа}$. Каким станет давление при $T_2 = ${t1*2}\\text{ К}$?`, a: String(p1*2), h: '$p \\sim T$.', s: `$p_2 = 2p_1 = ${p1*2}\\text{ кПа}$.`, d: 'База' }; },
+                () => { const k = rnd(2, 4); return { q: `Абсолютную температуру идеального газа увеличили в ${k} раза. Во сколько раз увеличилась средняя кинетическая энергия его молекул?`, a: String(k), h: '$\\overline{E_k} = \\frac{3}{2}kT$.', s: `Энергия прямо пропорциональна $T$, значит увеличится в ${k} раза.`, d: 'База' }; }
+            ],
+            iso: [
+                () => { const p1 = rnd(2, 6)*100, v1 = rnd(2, 5), v2 = rnd(2, 5); return { q: `Газ изотермически перевели из $V_1 = ${v1}\\text{ л}$ ($p_1 = ${p1}\\text{ кПа}$) в $V_2 = ${v2}\\text{ л}$. Найдите $p_2$ (в кПа).`, a: rAns(p1*v1/v2), h: '$p_1V_1 = p_2V_2$.', s: `$p_2 = \\frac{${p1}\\cdot${v1}}{${v2}} = ${rAns(p1*v1/v2)}\\text{ кПа}$.`, d: 'ЕГЭ' }; },
+                () => { const p = rnd(2, 5)*100, v1 = rnd(1, 3), v2 = v1 + rnd(2, 4); return { q: `По графику процесса $p(V)$ при постоянном давлении $p = ${p}\\text{ кПа}$ найдите работу газа при расширении от $V_1 = ${v1}\\text{ л}$ до $V_2 = ${v2}\\text{ л}$ (в Дж). ${svgLineGraph('V, л', 'p, кПа', v1, p, v2, p, '#FBBF24')}`, a: String(p*(v2-v1)), h: '$A = p\\Delta V$. Учтите $1\\text{ кПа}\\cdot 1\\text{ л} = 1\\text{ Дж}$.', s: `$A = ${p}\\cdot(${v2}-${v1}) = ${p*(v2-v1)}\\text{ Дж}$.`, d: 'ЕГЭ' }; }
+            ],
+            hum: [
+                () => { const pn = rnd(2, 6)*10, p = rnd(1, pn/10-1)*10; return { q: `Давление пара $p = ${p}\\text{ кПа}$, давление насыщенного пара $p_{\\text{н}} = ${pn}\\text{ кПа}$. Найдите влажность (в %).`, a: rAns(p/pn*100), h: '$\\varphi = \\frac{p}{p_{\\text{н}}}\\cdot 100\\%$.', s: `$\\varphi = \\frac{${p}}{${pn}}\\cdot 100\\% = ${rAns(p/pn*100)}\\%$.`, d: 'База' }; },
+                () => ({ q: `Ловушка ФИПИ! Влажный воздух с относительной влажностью $60\\%$ изотермически сжали, уменьшив объём в 2 раза. Какой стала влажность воздуха (в %)?`, a: '100', h: 'Расчёт даёт $120\\%$, но влажность не может превышать $100\\%$ — лишний пар конденсируется!', s: 'Влажность стала ровно $100\\%$.', d: 'Профи' })
+            ],
+            cal: [
+                () => { const m = rnd(1, 5), dt = rnd(10, 40); return { q: `Сколько теплоты (в кДж) нужно, чтобы нагреть $m = ${m}\\text{ кг}$ воды ($c = 4200\\text{ Дж/(кг}\\cdot\\text{К)}$) на $\\Delta t = ${dt}^\\circ\\text{C}$?`, a: rAns(4.2*m*dt), h: '$Q = cm\\Delta t$.', s: `$Q = 4.2\\cdot${m}\\cdot${dt} = ${rAns(4.2*m*dt)}\\text{ кДж}$.`, d: 'База' }; }
+            ],
+            td: [
+                () => { const du = rnd(10, 60), a = rnd(10, 50); return { q: `Газ совершил работу $A = ${a}\\text{ кДж}$, внутренняя энергия выросла на $\\Delta U = ${du}\\text{ кДж}$. Найдите полученную теплоту $Q$ (в кДж).`, a: String(du+a), h: '$Q = \\Delta U + A$.', s: `$Q = ${du} + ${a} = ${du+a}\\text{ кДж}$.`, d: 'База' }; },
+                () => { const th = 500, tc = rnd(200, 400); return { q: `Температура нагревателя идеальной тепловой машины $T_{\\text{н}} = ${th}\\text{ К}$, холодильника $T_{\\text{х}} = ${tc}\\text{ К}$. Найдите КПД цикла Карно (в %).`, a: rAns((th-tc)/th*100), h: '$\\eta = \\frac{T_{\\text{н}}-T_{\\text{х}}}{T_{\\text{н}}}\\cdot 100\\%$.', s: `$\\eta = \\frac{${th}-${tc}}{${th}}\\cdot 100\\% = ${rAns((th-tc)/th*100)}\\%$.`, d: 'ЕГЭ' }; }
+            ],
+            el: [
+                () => { const u = rnd(20, 100), d = rnd(2, 5); return { q: `Напряжение между пластинами $U = ${u}\\text{ В}$, расстояние $d = ${d}\\text{ см}$. Найдите напряжённость поля (в В/м).`, a: rAns(u/(d/100)), h: '$E = \\frac{U}{d}$ (в метрах).', s: `$E = \\frac{${u}}{${d/100}} = ${rAns(u/(d/100))}\\text{ В/м}$.`, d: 'ЕГЭ' }; }
+            ],
+            cap: [
+                () => { const c = rnd(2, 10), u = rnd(10, 40); return { q: `Конденсатор $C = ${c}\\text{ мкФ}$ заряжен до $U = ${u}\\text{ В}$. Найдите заряд (в мкКл).`, a: String(c*u), h: '$q = CU$.', s: `$q = ${c}\\cdot${u} = ${c*u}\\text{ мкКл}$.`, d: 'База' }; }
+            ],
+            dc: [
+                () => { const e = rnd(6, 24), r = rnd(1, 3), R = rnd(3, 9); return { q: `ЭДС $\\mathcal{E} = ${e}\\text{ В}$, $r = ${r}\\text{ Ом}$, $R = ${R}\\text{ Ом}$. Найдите ток в цепи (в А).`, a: rAns(e/(R+r)), h: '$I = \\frac{\\mathcal{E}}{R+r}$.', s: `$I = \\frac{${e}}{${R}+${r}} = ${rAns(e/(R+r))}\\text{ А}$.`, d: 'ЕГЭ' }; }
+            ],
+            mag: [
+                () => { const b = rnd(2, 8), i = rnd(2, 5), l = rnd(1, 4); return { q: `Проводник $l = ${l}\\text{ м}$ с током $I = ${i}\\text{ А}$ перпендикулярен полю $B = ${b}\\text{ Тл}$. Найдите силу Ампера (в Н).`, a: String(b*i*l), h: '$F_A = BIl$.', s: `$F_A = ${b}\\cdot${i}\\cdot${l} = ${b*i*l}\\text{ Н}$.`, d: 'База' }; }
+            ],
+            emi: [
+                () => { const df = rnd(4, 20), dt = rnd(2, 5); return { q: `Магнитный поток изменился на $\\Delta\\Phi = ${df}\\text{ Вб}$ за $\\Delta t = ${dt}\\text{ с}$. Найдите модуль ЭДС индукции (в В).`, a: rAns(df/dt), h: '$|\\mathcal{E}_i| = |\\frac{\\Delta\\Phi}{\\Delta t}|$.', s: `$|\\mathcal{E}_i| = \\frac{${df}}{${dt}} = ${rAns(df/dt)}\\text{ В}$.`, d: 'ЕГЭ' }; }
+            ],
+            lc: [
+                () => { const l = rnd(2, 4); return { q: `Во сколько раз увеличится период колебаний контура, если индуктивность $L$ увеличить в ${l*l} раз?`, a: String(l), h: '$T = 2\\pi\\sqrt{LC}$.', s: `$T \\sim \\sqrt{L} \\Rightarrow$ в $\\sqrt{${l*l}} = ${l}$ раз.`, d: 'ЕГЭ' }; }
+            ],
+            opt: [
+                () => { const a = rnd(20, 70); return { q: `Угол падения луча на плоское зеркало равен $${a}^\\circ$. Чему равен угол между падающим и отражённым лучами (в градусах)?`, a: String(a*2), h: 'Угол отражения равен углу падения.', s: `$${a}^\\circ + ${a}^\\circ = ${a*2}^\\circ$.`, d: 'База' }; }
+            ],
+            lens: [
+                () => { const f = rnd(1, 5)*10; return { q: `Фокусное расстояние собирающей линзы $F = ${f}\\text{ см}$. Найдите оптическую силу (в дптр).`, a: rAns(100/f), h: '$D = \\frac{1}{F}$ (в метрах).', s: `$D = \\frac{1}{${f/100}} = ${rAns(100/f)}\\text{ дптр}$.`, d: 'База' }; }
+            ],
+            wave: [
+                () => { const k = rnd(1, 3), lam = rnd(4, 7)*100; return { q: `Длина волны $\\lambda = ${lam}\\text{ нм}$. Найдите разность хода для максимума порядка $k = ${k}$ (в нм).`, a: String(k*lam), h: '$\\Delta d = k\\lambda$.', s: `$\\Delta d = ${k}\\cdot${lam} = ${k*lam}\\text{ нм}$.`, d: 'База' }; }
+            ],
+            nuc: [
+                () => { const z = rnd(20, 90), a = z + rnd(20, 110); return { q: `Сколько нейтронов в ядре $^{${a}}_{${z}}X$?`, a: String(a-z), h: '$N = A - Z$.', s: `$N = ${a} - ${z} = ${a-z}$.`, d: 'База' }; }
+            ],
+            quant: [
+                () => { const e2 = rnd(5, 10), e1 = rnd(1, 4); return { q: `При переходе атома с уровня $E_2 = -${e1}\\text{ эВ}$ на уровень $E_1 = -${e2}\\text{ эВ}$ излучается фотон. Найдите его энергию (в эВ).`, a: String(e2-e1), h: '$E = E_{\\text{верх}} - E_{\\text{ниж}}$.', s: `$E = (-${e1}) - (-${e2}) = ${e2-e1}\\text{ эВ}$.`, d: 'ЕГЭ' }; }
+            ],
+            photo: [
+                () => { const e = rnd(5, 12), a = rnd(2, 4); return { q: `Энергия фотона $E = ${e}\\text{ эВ}$, работа выхода $A_{\\text{вых}} = ${a}\\text{ эВ}$. Найдите $E_{k\\max}$ фотоэлектронов (в эВ).`, a: String(e-a), h: '$E_{k\\max} = E - A_{\\text{вых}}$.', s: `$E_{k\\max} = ${e} - ${a} = ${e-a}\\text{ эВ}$.`, d: 'База' }; }
+            ],
+            exp: [
+                () => ({ q: `Между делениями $10$ и $20$ шкалы линейки находится $5$ промежутков. Погрешность равна половине цены деления. Чему равна погрешность?`, a: '1', h: 'Цена деления = $\\frac{20-10}{5} = 2$, половина = $1$.', s: 'Цена деления $2$, погрешность $1$.', d: 'База' })
+            ],
+            th18: [
+                () => ({ q: `Выберите номера верных утверждений (слитно, без пробелов): 1) При свободном падении ускорение тела постоянно. 2) Сила Архимеда зависит от плотности тела. 3) Внутренняя энергия идеального газа зависит от его температуры.`, a: '13', h: 'Сила Архимеда зависит от плотности ЖИДКОСТИ, а не тела.', s: 'Верны утверждения 1 и 3. Ответ: 13.', d: 'ЕГЭ' })
+            ]
+        };
+
+        const pool = gens[lesson.cat] || gens.kin;
+        const g = pool[rnd(0, pool.length - 1)]();
+        return {
+            id: `t_${lesson.id}_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+            lessonId: lesson.id,
+            modId: lesson.modId,
+            egeNum: lesson.egeNum,
+            diff: g.d,
+            isPart2: lesson.isPart2,
+            text: g.q,
+            answer: g.a,
+            hint: g.h,
+            solution: g.s
+        };
+    }
+
+    function generatePracticeSet(lessonId, includeCompleted = false, count = 12) {
+        const cur = LESSONS.find(l => l.id === lessonId) || LESSONS[0];
+        const poolLessons = [cur];
+        if (includeCompleted) {
+            state.completedLessons.forEach(cid => {
+                if (cid !== lessonId) {
+                    const found = LESSONS.find(l => l.id === cid);
+                    if (found) poolLessons.push(found);
+                }
+            });
+        }
+        const arr = [];
+        for (let i = 0; i < count; i++) {
+            const pick = i < 6 ? cur : poolLessons[i % poolLessons.length];
+            arr.push(generateTaskForLesson(pick));
+        }
+        return arr;
+    }
+
+    // Стартовый банк 360+ задач (по 3–4 варианта на урок)
+    function buildInitialBank() {
+        const arr = [];
+        LESSONS.forEach(l => {
+            const cnt = l.modId <= 3 ? 4 : 3;
+            for (let i = 0; i < cnt; i++) arr.push(generateTaskForLesson(l));
+        });
+        return arr;
+    }
+
+    // =========================================================================
+    // 5. СОСТОЯНИЕ И LOCALSTORAGE (БЕЗОПАСНО ДЛЯ GOOGLE SITES IFRAME)
+    // =========================================================================
+    const STORAGE_KEY = 'ege_physics_ebonit_108_v4';
+    const AVATAR_OPTIONS = ['🚀', '⚛️', '⚡', '🔭', '🧠', '🦊', '🐱', '🦁', '🎯', '🏆'];
+
+    function safeGetLS(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+    function safeSetLS(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+
+    const defaultState = {
+        uid: 'u_' + Math.random().toString(36).slice(2, 10),
+        mainTab: 'study',
+        currentLessonId: 1,
+        lessonSubTab: 'video',
+        practiceIncludeCompleted: false,
+        openModules: [1],
+        sidebarSearch: '',
+        sidebarFilter: 'all',
+        completedLessons: [],
+        customUrls: {},
+        tasks: [],
+        lessonPracticeSets: {},
+        solved: {},
+        userAnswers: {},
+        errorTasks: [],
+        favorites: [],
+        notes: {},
+        xp: 50,
+        bestMockScore: 0,
+        mockHistory: [],
+        activeMock: null,
+        bankFilter: { modId: 'all', egeNum: 'all', diff: 'all', status: 'all', onlyCompleted: false, search: '' },
+        formulaUI: { mode: 'flash', onlyCompleted: false, modId: 'all', idx: 0, flipped: false, learned: [], quizAns: null, quizOpts: [] },
+        profile: { name: 'Ученик', avatar: '🚀', roomCode: 'ОБЩИЙ' },
+        cloudOverride: { mode: '', firebaseDbUrl: '', googleScriptUrl: '' },
+        leaderboardFilter: 'room'
+    };
+
+    let state = loadState();
+    let cloudState = { status: 'local', users: [], lastSync: '' };
+
+    function loadState() {
+        const s = structuredClone(defaultState);
+        try {
+            const raw = safeGetLS(STORAGE_KEY);
+            if (raw) {
+                const p = JSON.parse(raw);
+                Object.assign(s, p);
+                s.profile = { ...defaultState.profile, ...(p.profile || {}) };
+                s.bankFilter = { ...defaultState.bankFilter, ...(p.bankFilter || {}) };
+                s.formulaUI = { ...defaultState.formulaUI, ...(p.formulaUI || {}) };
+                s.cloudOverride = { ...defaultState.cloudOverride, ...(p.cloudOverride || {}) };
+                s.activeMock = null;
+            }
+        } catch (e) {}
+        if (!s.tasks || !s.tasks.length) s.tasks = buildInitialBank();
+        const urlRoom = new URLSearchParams(window.location.search).get('room');
+        if (urlRoom && urlRoom.trim()) s.profile.roomCode = urlRoom.trim().toUpperCase().slice(0, 20);
+        return s;
+    }
+
+    function saveState(sync = true) {
+        const toSave = { ...state, activeMock: null, tasks: [] };
+        safeSetLS(STORAGE_KEY, JSON.stringify(toSave));
+        if (sync) scheduleCloudSync();
+    }
+
+    // =========================================================================
+    // 6. РЕАЛЬНЫЙ ОНЛАЙН-РЕЙТИНГ ЧЕРЕЗ FETCH (FIREBASE REST / GOOGLE APPS SCRIPT)
+    // =========================================================================
+    function getActiveCloud() {
+        const ov = state.cloudOverride || {};
+        if (ov.mode === 'firebase' && ov.firebaseDbUrl) return { mode: 'firebase', url: ov.firebaseDbUrl.replace(/\/+$/, '') };
+        if (ov.mode === 'gas' && ov.googleScriptUrl) return { mode: 'gas', url: ov.googleScriptUrl.trim() };
+        if (CLOUD_CONFIG.mode === 'firebase' && CLOUD_CONFIG.firebaseDbUrl) return { mode: 'firebase', url: CLOUD_CONFIG.firebaseDbUrl.replace(/\/+$/, '') };
+        if (CLOUD_CONFIG.mode === 'gas' && CLOUD_CONFIG.googleScriptUrl) return { mode: 'gas', url: CLOUD_CONFIG.googleScriptUrl.trim() };
+        return { mode: 'none', url: '' };
+    }
+
+    function getMyLeaderboardPayload() {
+        const solvedCount = Object.values(state.solved || {}).filter(v => v === 'correct').length;
+        return {
+            id: state.uid,
+            name: (state.profile.name || 'Ученик').slice(0, 24),
+            avatar: state.profile.avatar || '🚀',
+            roomCode: (state.profile.roomCode || 'ОБЩИЙ').trim().toUpperCase().slice(0, 20),
+            xp: state.xp || 0,
+            solvedCount,
+            completedCount: state.completedLessons.length,
+            bestMockScore: state.bestMockScore || 0,
+            updatedAt: Date.now()
+        };
+    }
+
+    let cloudTimer = null;
+    function scheduleCloudSync() {
+        clearTimeout(cloudTimer);
+        cloudTimer = setTimeout(() => syncCloudLeaderboard(false), 600);
+    }
+
+    async function syncCloudLeaderboard(showNotify = false) {
+        const cfg = getActiveCloud();
+        if (cfg.mode === 'none') {
+            cloudState.status = 'local';
+            cloudState.users = [getMyLeaderboardPayload()];
+            if (state.mainTab === 'leaderboard') renderLeaderboardView();
+            return;
+        }
+        const me = getMyLeaderboardPayload();
+        const room = encodeURIComponent(me.roomCode);
+        try {
+            if (cfg.mode === 'firebase') {
+                // 1. Записываем свои данные в Firebase Realtime Database REST API
+                await fetch(`${cfg.url}/rooms/${room}/${me.id}.json`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(me)
+                });
+                // 2. Читаем участников комнаты
+                const res = await fetch(`${cfg.url}/rooms/${room}.json`);
+                const data = await res.json();
+                const list = data ? Object.values(data).filter(x => x && x.name) : [me];
+                cloudState.users = list;
+                cloudState.status = 'online';
+                cloudState.lastSync = new Date().toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+            } else if (cfg.mode === 'gas') {
+                // Google Apps Script Web App
+                await fetch(cfg.url, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify(me)
+                });
+                const res = await fetch(`${cfg.url}?room=${room}`);
+                const data = await res.json();
+                cloudState.users = Array.isArray(data) ? data : [me];
+                cloudState.status = 'online';
+                cloudState.lastSync = new Date().toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+            }
+            if (showNotify) showToast('Онлайн-рейтинг обновлён!', 'green');
+        } catch (e) {
+            cloudState.status = 'error';
+            cloudState.users = [me];
+            if (showNotify) showToast('Не удалось подключиться к облаку (проверь URL)', 'red');
+        }
+        if (state.mainTab === 'leaderboard') renderLeaderboardView();
+    }
+
+    // Автообновление рейтинга каждые 15 секунд, если облако подключено
+    setInterval(() => {
+        if (getActiveCloud().mode !== 'none') syncCloudLeaderboard(false);
+    }, 15000);
+
+    // =========================================================================
+    // 7. УТИЛИТЫ: TOAST, МОДАЛКИ, XP, EMBED-ПАРСЕР
+    // =========================================================================
+    function showToast(msg, color = 'white') {
+        const box = document.getElementById('toastBox');
+        if (!box) return;
+        const map = {
+            white: 'border-white/30 text-white',
+            green: 'border-gemini-green/50 text-gemini-green',
+            red: 'border-gemini-red/50 text-gemini-red'
+        };
+        const el = document.createElement('div');
+        el.className = `toast-enter pointer-events-auto px-4 py-2.5 rounded-xl bg-gemini-surface border ${map[color] || map.white} text-xs font-semibold shadow-xl`;
+        el.textContent = msg;
+        box.appendChild(el);
+        setTimeout(() => el.remove(), 3000);
+    }
+
+    function addXp(n) { state.xp = (state.xp || 0) + n; saveState(); updateHeaderCounts(); }
+    function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+    function openSyncModal() { document.getElementById('syncModal').classList.remove('hidden'); }
+    function openCloudGuideModal() { document.getElementById('cloudGuideModal').classList.remove('hidden'); }
+    function toggleMobileSidebar(open) {
+        document.getElementById('sidebar').classList.toggle('-translate-x-full', !open);
+        document.getElementById('mobileOverlay').classList.toggle('hidden', !open);
+    }
+
+    function openCheatModal() {
+        const body = document.getElementById('cheatModalBody');
+        body.innerHTML = fmtMath(`
+            <div class="bg-gemini-bg border border-gemini-border rounded-xl p-4 space-y-2">
+                <div class="font-bold text-white">Приставки СИ</div>
+                <div class="grid grid-cols-2 gap-1.5 text-xs">
+                    <div>гига (Г) = $10^{9}$</div><div>милли (м) = $10^{-3}$</div>
+                    <div>мега (М) = $10^{6}$</div><div>микро (мк) = $10^{-6}$</div>
+                    <div>кило (к) = $10^{3}$</div><div>нано (н) = $10^{-9}$</div>
+                    <div>санти (с) = $10^{-2}$</div><div>пико (п) = $10^{-12}$</div>
+                </div>
+                <div class="pt-2 border-t border-gemini-border text-xs text-gemini-muted space-y-1">
+                    <div>• $1\\text{ км/ч} = \\frac{1}{3.6}\\text{ м/с}$</div>
+                    <div>• $1\\text{ см}^2 = 10^{-4}\\text{ м}^2$, $1\\text{ л} = 10^{-3}\\text{ м}^3$</div>
+                    <div>• $T(\\text{К}) = t(^\\circ\\text{C}) + 273$</div>
+                </div>
+            </div>
+            <div class="bg-gemini-bg border border-gemini-border rounded-xl p-4 space-y-2">
+                <div class="font-bold text-gemini-green">Таблица $\\sin, \\cos, \\operatorname{tg}$</div>
+                <table class="w-full text-xs text-center border-collapse">
+                    <thead><tr class="text-gemini-muted border-b border-gemini-border"><th class="py-1">Угол</th><th>$0^\\circ$</th><th>$30^\\circ$</th><th>$45^\\circ$</th><th>$60^\\circ$</th><th>$90^\\circ$</th></tr></thead>
+                    <tbody class="divide-y divide-gemini-border">
+                        <tr><td class="py-1.5 font-semibold">$\\sin$</td><td>$0$</td><td>$0.5$</td><td>$\\frac{\\sqrt{2}}{2}$</td><td>$\\frac{\\sqrt{3}}{2}$</td><td>$1$</td></tr>
+                        <tr><td class="py-1.5 font-semibold">$\\cos$</td><td>$1$</td><td>$\\frac{\\sqrt{3}}{2}$</td><td>$\\frac{\\sqrt{2}}{2}$</td><td>$0.5$</td><td>$0$</td></tr>
+                        <tr><td class="py-1.5 font-semibold">$\\operatorname{tg}$</td><td>$0$</td><td>$\\frac{1}{\\sqrt{3}}$</td><td>$1$</td><td>$\\sqrt{3}$</td><td>—</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="bg-gemini-bg border border-gemini-border rounded-xl p-4 space-y-2">
+                <div class="font-bold text-gemini-yellow">Проекции векторов</div>
+                <div class="text-xs text-gemini-muted space-y-1">
+                    <div>• Прилежащий катет: $a_x = \\pm a\\cos\\alpha$</div>
+                    <div>• Противолежащий катет: $a_y = \\pm a\\sin\\alpha$</div>
+                    <div>• По оси → «+», против оси → «−», перпендикулярно → $0$.</div>
+                </div>
+            </div>
+            <div class="bg-gemini-bg border border-gemini-border rounded-xl p-4 space-y-2">
+                <div class="font-bold text-gemini-purple">Площадь под графиком</div>
+                <div class="text-xs text-gemini-muted space-y-1">
+                    <div>• Под $v_x(t)$ = <strong>перемещение $S_x$</strong></div>
+                    <div>• Под $F(x)$ = <strong>работа $A$</strong></div>
+                    <div>• Под $p(V)$ = <strong>работа газа $A$</strong></div>
+                    <div>• Под $I(t)$ = <strong>заряд $q$</strong></div>
+                </div>
+            </div>
+        `);
+        document.getElementById('cheatModal').classList.remove('hidden');
+    }
+
+    function getVideoEmbedInfo(url) {
+        const clean = (url || '').trim();
+        const rt = clean.match(/rutube\.ru\/video\/([a-zA-Z0-9]+)/);
+        if (rt) return { type: 'rutube', embedUrl: `https://rutube.ru/play/embed/${rt[1]}/`, rawUrl: clean };
+        const yt = clean.match(/(?:v=|youtu\.be\/|embed\/)([a-zA-Z0-9_-]{11})/);
+        if (yt) return { type: 'youtube', embedUrl: `https://www.youtube.com/embed/${yt[1]}?rel=0`, rawUrl: clean };
+        return { type: 'cloud', embedUrl: clean, rawUrl: clean };
+    }
+
+    // =========================================================================
+    // 8. САЙДБАР И НАВИГАЦИЯ ПО 7 МОДУЛЯМ (108 УРОКОВ)
+    // =========================================================================
+    function updateHeaderCounts() {
+        const done = state.completedLessons.length;
+        const pct = Math.round((done / LESSONS.length) * 100);
+        document.getElementById('navTopicsCount').textContent = `${done}/108`;
+        document.getElementById('navBankCount').textContent = state.tasks.length;
+        document.getElementById('navFormulasCount').textContent = ALL_FORMULAS.length;
+        document.getElementById('navErrorsCount').textContent = state.errorTasks.length;
+        document.getElementById('navXpBadge').textContent = `${state.xp} XP`;
+        document.getElementById('mobileXpBadge').textContent = `${state.xp} XP`;
+        document.getElementById('sidebarProgressPct').textContent = `${pct}% (${done}/108)`;
+        document.getElementById('sidebarProgressBar').style.width = `${pct}%`;
+        document.getElementById('sidebarUserName').textContent = state.profile.name || 'Ученик';
+        document.getElementById('sidebarUserClass').textContent = `Комната: ${state.profile.roomCode || 'ОБЩИЙ'}`;
+        document.getElementById('sidebarAvatar').textContent = state.profile.avatar || '🚀';
+    }
+
+    function toggleModuleOpen(modId) {
+        const i = state.openModules.indexOf(modId);
+        if (i >= 0) state.openModules.splice(i, 1);
+        else state.openModules.push(modId);
+        renderSidebarLessons();
+    }
+
+    function renderSidebarLessons() {
+        updateHeaderCounts();
+        ['all', 'todo', 'done', 'exam'].forEach(k => {
+            const b = document.getElementById('sf-' + k);
+            if (b) b.className = `py-1 rounded-lg ${state.sidebarFilter === k ? 'bg-gemini-hover text-white font-semibold' : 'bg-gemini-bg text-gemini-muted'}`;
+        });
+        const q = (state.sidebarSearch || '').trim().toLowerCase();
+        const box = document.getElementById('sidebarLessonsList');
+        box.innerHTML = MODULES.map(m => {
+            const modLessons = LESSONS.filter(l => l.modId === m.id).filter(l => {
+                const isDone = state.completedLessons.includes(l.id);
+                if (state.sidebarFilter === 'todo' && isDone) return false;
+                if (state.sidebarFilter === 'done' && !isDone) return false;
+                if (state.sidebarFilter === 'exam' && !l.isExam) return false;
+                if (q && !(`${l.id} ${l.title} №${l.egeNum}`).toLowerCase().includes(q)) return false;
+                return true;
+            });
+            if (!modLessons.length && q) return '';
+            const modTotal = LESSONS.filter(l => l.modId === m.id).length;
+            const modDone = LESSONS.filter(l => l.modId === m.id && state.completedLessons.includes(l.id)).length;
+            const isOpen = q ? true : state.openModules.includes(m.id);
+            return `
+                <div class="rounded-xl border border-gemini-border bg-gemini-bg/60 overflow-hidden">
+                    <button onclick="toggleModuleOpen(${m.id})" class="w-full px-2.5 py-2 flex items-center justify-between gap-2 text-left hover:bg-gemini-hover/60 transition">
+                        <div class="min-w-0">
+                            <div class="text-[11px] font-bold text-white truncate">${m.title}</div>
+                            <div class="text-[10px] text-gemini-muted">${m.range} • ${modDone}/${modTotal}</div>
+                        </div>
+                        <span class="text-xs text-gemini-muted shrink-0">${isOpen ? '▾' : '▸'}</span>
+                    </button>
+                    ${isOpen ? `
+                        <div class="p-1 space-y-0.5 border-t border-gemini-border">
+                            ${modLessons.map(l => {
+                                const done = state.completedLessons.includes(l.id);
+                                const active = state.mainTab === 'study' && state.currentLessonId === l.id;
+                                return `
+                                    <button onclick="selectLesson(${l.id})" class="w-full text-left px-2 py-1.5 rounded-lg text-[11px] flex items-center justify-between gap-1.5 transition ${active ? 'bg-gemini-hover text-white font-semibold' : 'text-gemini-text/80 hover:bg-gemini-hover/50'}">
+                                        <span class="truncate"><span class="text-gemini-muted mr-1">${l.id}.</span>${l.title}</span>
+                                        <span class="shrink-0 ${done ? 'text-gemini-green' : 'text-gemini-border'}">${done ? '✓' : '○'}</span>
+                                    </button>
+                                `;
+                            }).join('')}
+                        </div>
+                    ` : ''}
+                </div>
+            `;
+        }).join('');
+    }
+
+    function switchMainTab(tab) {
+        state.mainTab = tab;
+        toggleMobileSidebar(false);
+        ['study', 'bank', 'formulas', 'errors', 'mocks', 'leaderboard'].forEach(v => {
+            const el = document.getElementById('view' + v.charAt(0).toUpperCase() + v.slice(1));
+            const btn = document.getElementById('nav-' + v);
+            if (el) el.classList.toggle('hidden', v !== tab);
+            if (btn) {
+                btn.classList.toggle('bg-gemini-hover', v === tab);
+                btn.classList.toggle('text-white', v === tab);
+                btn.classList.toggle('font-semibold', v === tab);
+                btn.classList.toggle('text-gemini-muted', v !== tab);
+            }
+        });
+        document.querySelectorAll('.mob-tab').forEach(b => {
+            const active = b.dataset.tab === tab;
+            b.classList.toggle('text-white', active);
+            b.classList.toggle('text-gemini-muted', !active);
+        });
+        renderSidebarLessons();
+        if (tab === 'study') renderStudyView();
+        if (tab === 'bank') renderBankView();
+        if (tab === 'formulas') renderFormulasView();
+        if (tab === 'errors') renderErrorsView();
+        if (tab === 'mocks') renderMocksView();
+        if (tab === 'leaderboard') { renderLeaderboardView(); syncCloudLeaderboard(false); }
+    }
+
+    function selectLesson(id) {
+        const l = LESSONS.find(x => x.id === id);
+        if (!l) return;
+        state.currentLessonId = id;
+        if (!state.openModules.includes(l.modId)) state.openModules.push(l.modId);
+        switchMainTab('study');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // =========================================================================
+    // 9. ВКЛАДКА 1: УРОК КУРСА (ВИДЕО И КОНСПЕКТ / ПРАКТИКА 12 ЗАДАЧ / ЗАМЕТКИ)
+    // =========================================================================
+    function toggleLessonComplete(id) {
+        const i = state.completedLessons.indexOf(id);
+        if (i >= 0) state.completedLessons.splice(i, 1);
+        else { state.completedLessons.push(id); addXp(20); showToast(`Урок ${id} пройден! +20 XP`, 'green'); }
+        saveState(); renderSidebarLessons(); renderStudyView();
+    }
+
+    let editingLessonId = null;
+    function openEditUrlModal(lessonId) {
+        const l = LESSONS.find(x => x.id === lessonId);
+        if (!l) return;
+        editingLessonId = lessonId;
+        document.getElementById('editUrlLessonTitle').textContent = `Урок ${l.id}. ${l.title}`;
+        document.getElementById('editUrlInput').value = state.customUrls[lessonId] || l.url;
+        document.getElementById('editUrlModal').classList.remove('hidden');
+    }
+    function saveLessonUrlOverride() {
+        const val = document.getElementById('editUrlInput').value.trim();
+        if (!val) { showToast('Вставь ссылку', 'red'); return; }
+        state.customUrls[editingLessonId] = val;
+        saveState(); closeModal('editUrlModal'); showToast('Ссылка урока обновлена!', 'green'); renderStudyView();
+    }
+    function resetLessonUrlOverride() {
+        delete state.customUrls[editingLessonId];
+        saveState(); closeModal('editUrlModal'); showToast('Возвращена исходная ссылка', 'white'); renderStudyView();
+    }
+    function regenerateLessonPractice(lessonId) {
+        state.lessonPracticeSets[lessonId] = generatePracticeSet(lessonId, state.practiceIncludeCompleted, 12);
+        renderStudyView();
+        showToast('Сгенерирован новый набор из 12 задач!', 'green');
+    }
+
+    function renderTaskCard(task, ctx = 'study') {
+        const status = state.solved[task.id];
+        const savedAns = state.userAnswers[task.id] || '';
+        const isFav = state.favorites.includes(task.id);
+        return `
+            <div class="bg-gemini-surface border ${status === 'correct' ? 'border-gemini-green/50' : status === 'wrong' ? 'border-gemini-red/50' : 'border-gemini-border'} rounded-2xl p-4 space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2 text-[11px]">
+                    <div class="flex items-center gap-1.5">
+                        <span class="px-2 py-0.5 rounded-lg bg-gemini-bg text-white font-bold">№${task.egeNum}</span>
+                        <span class="px-2 py-0.5 rounded-lg bg-gemini-bg text-gemini-muted">${task.diff}</span>
+                        <span class="px-2 py-0.5 rounded-lg bg-gemini-bg text-gemini-muted">Урок ${task.lessonId}</span>
+                    </div>
+                    <button onclick="toggleFavorite('${task.id}')" class="px-2 py-0.5 rounded-lg bg-gemini-bg ${isFav ? 'text-gemini-yellow' : 'text-gemini-muted'}">${isFav ? '★' : '☆'}</button>
+                </div>
+                <div class="text-sm leading-relaxed text-gemini-text">${fmtMath(task.text)}</div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <input id="ans_${ctx}_${task.id}" type="text" value="${savedAns}" placeholder="Ответ..." class="flex-1 min-w-[130px] px-3 py-2 rounded-xl bg-gemini-bg border border-gemini-border text-sm text-white focus:outline-none focus:border-white/40">
+                    <button onclick="checkTaskAnswer('${task.id}', '${ctx}')" class="px-4 py-2 rounded-xl bg-white text-gemini-bg text-xs font-bold hover:opacity-90">Проверить</button>
+                    <button onclick="document.getElementById('hint_${ctx}_${task.id}').classList.toggle('hidden')" class="px-3 py-2 rounded-xl bg-gemini-hover text-xs text-gemini-muted hover:text-white">Подсказка</button>
+                    <button onclick="document.getElementById('sol_${ctx}_${task.id}').classList.toggle('hidden')" class="px-3 py-2 rounded-xl bg-gemini-hover text-xs text-gemini-muted hover:text-white">Решение</button>
+                </div>
+                <div id="hint_${ctx}_${task.id}" class="hidden p-3 rounded-xl bg-gemini-bg border border-gemini-yellow/30 text-xs text-gemini-yellow">💡 ${fmtMath(task.hint)}</div>
+                <div id="sol_${ctx}_${task.id}" class="hidden p-3 rounded-xl bg-gemini-bg border border-gemini-green/30 text-xs text-gemini-text space-y-1">
+                    <div class="font-bold text-gemini-green">Ответ: ${task.answer}</div>
+                    <div>${fmtMath(task.solution)}</div>
+                </div>
+            </div>
+        `;
+    }
+
+    function findTaskById(id) {
+        let t = state.tasks.find(x => x.id === id);
+        if (t) return t;
+        for (const arr of Object.values(state.lessonPracticeSets)) {
+            t = arr.find(x => x.id === id);
+            if (t) return t;
+        }
+        return state.errorTasks.find(x => x.id === id);
+    }
+
+    function checkTaskAnswer(taskId, ctx) {
+        const task = findTaskById(taskId);
+        if (!task) return;
+        const inp = document.getElementById(`ans_${ctx}_${taskId}`);
+        const userVal = (inp ? inp.value : '').trim().replace(',', '.');
+        if (!userVal) { showToast('Введи ответ', 'red'); return; }
+        state.userAnswers[taskId] = userVal;
+        const ok = userVal.toLowerCase() === String(task.answer).toLowerCase() || (Math.abs(parseFloat(userVal) - parseFloat(task.answer)) < 0.05);
+        if (ok) {
+            if (state.solved[taskId] !== 'correct') addXp(10);
+            state.solved[taskId] = 'correct';
+            state.errorTasks = state.errorTasks.filter(e => e.id !== taskId);
+            showToast('Верно! +10 XP', 'green');
+        } else {
+            state.solved[taskId] = 'wrong';
+            if (!state.errorTasks.some(e => e.id === taskId)) state.errorTasks.unshift(task);
+            showToast('Неверно! Добавлено в «Работу над ошибками»', 'red');
+        }
+        saveState(); updateHeaderCounts();
+        if (ctx === 'study') renderStudyView();
+        if (ctx === 'bank') renderBankView();
+        if (ctx === 'errors') renderErrorsView();
+    }
+
+    function toggleFavorite(taskId) {
+        const i = state.favorites.indexOf(taskId);
+        if (i >= 0) state.favorites.splice(i, 1);
+        else state.favorites.push(taskId);
+        saveState();
+        if (state.mainTab === 'study') renderStudyView();
+        if (state.mainTab === 'bank') renderBankView();
+    }
+
+    function renderStudyView() {
+        const l = LESSONS.find(x => x.id === state.currentLessonId) || LESSONS[0];
+        const mod = MODULES.find(m => m.id === l.modId);
+        const cat = CAT_DATA[l.cat] || CAT_DATA.kin;
+        const done = state.completedLessons.includes(l.id);
+        const activeUrl = state.customUrls[l.id] || l.url;
+        const embed = getVideoEmbedInfo(activeUrl);
+
+        if (!state.lessonPracticeSets[l.id]) {
+            state.lessonPracticeSets[l.id] = generatePracticeSet(l.id, state.practiceIncludeCompleted, 12);
+        }
+        const practice = state.lessonPracticeSets[l.id];
+
+        document.getElementById('viewStudy').innerHTML = `
+            <div class="bg-gemini-surface border border-gemini-border rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div class="min-w-0">
+                    <div class="flex flex-wrap items-center gap-2 text-xs text-gemini-muted mb-1">
+                        <span>${mod.title}</span>
+                        <span>•</span>
+                        <span class="text-white font-semibold">ЕГЭ №${l.egeNum}</span>
+                        ${l.isPart2 ? '<span class="px-2 py-0.5 rounded-md bg-gemini-purple/15 text-gemini-purple font-semibold">2-я часть</span>' : ''}
+                        ${l.isExam ? '<span class="px-2 py-0.5 rounded-md bg-gemini-yellow/15 text-gemini-yellow font-semibold">Зачёт</span>' : ''}
+                    </div>
+                    <h1 class="text-xl sm:text-2xl font-extrabold text-white">Урок ${l.id}. ${l.title}</h1>
+                </div>
+                <div class="flex flex-wrap items-center gap-2 shrink-0">
+                    ${l.id > 1 ? `<button onclick="selectLesson(${l.id - 1})" class="px-3 py-2 rounded-xl bg-gemini-hover text-xs text-white">←</button>` : ''}
+                    ${l.id < 108 ? `<button onclick="selectLesson(${l.id + 1})" class="px-3 py-2 rounded-xl bg-gemini-hover text-xs text-white">→</button>` : ''}
+                    <button onclick="toggleLessonComplete(${l.id})" class="px-4 py-2 rounded-xl text-xs font-bold border transition ${done ? 'bg-gemini-green/15 border-gemini-green/40 text-gemini-green' : 'bg-white text-gemini-bg border-white'}">
+                        ${done ? '✓ Пройдено' : 'Отметить пройденным (+20 XP)'}
+                    </button>
+                </div>
+            </div>
+
+            <div class="inline-flex p-1 rounded-2xl bg-gemini-surface border border-gemini-border text-xs">
+                <button onclick="state.lessonSubTab='video'; renderStudyView()" class="px-4 py-2 rounded-xl font-semibold transition ${state.lessonSubTab==='video'?'bg-gemini-hover text-white':'text-gemini-muted hover:text-white'}">🎬 Видео и Конспект</button>
+                <button onclick="state.lessonSubTab='practice'; renderStudyView()" class="px-4 py-2 rounded-xl font-semibold transition ${state.lessonSubTab==='practice'?'bg-gemini-hover text-white':'text-gemini-muted hover:text-white'}">🎯 Практика (12 задач ФИПИ)</button>
+                <button onclick="state.lessonSubTab='notes'; renderStudyView()" class="px-4 py-2 rounded-xl font-semibold transition ${state.lessonSubTab==='notes'?'bg-gemini-hover text-white':'text-gemini-muted hover:text-white'}">📝 Мои заметки</button>
+            </div>
+
+            ${state.lessonSubTab === 'video' ? `
+                <div class="bg-gemini-surface border border-gemini-border rounded-2xl p-4 sm:p-5 space-y-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <span class="text-xs font-bold text-gemini-muted uppercase">Видеоурок Сани Эбонита (${embed.type === 'rutube' ? 'Rutube' : embed.type === 'cloud' ? 'educontent.cloud' : 'YouTube'})</span>
+                        <div class="flex items-center gap-2">
+                            <a href="${embed.rawUrl}" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-xl ${embed.type === 'cloud' ? 'bg-white text-gemini-bg font-bold' : 'bg-gemini-hover text-white'} text-xs">↗ Открыть в новой вкладке</a>
+                            <button onclick="openEditUrlModal(${l.id})" class="px-3 py-1.5 rounded-xl bg-gemini-hover border border-gemini-border text-xs text-gemini-muted hover:text-white">🔗 Изменить ссылку</button>
+                        </div>
+                    </div>
+                    <div class="video-wrapper">
+                        <iframe src="${embed.embedUrl}" allowfullscreen allow="autoplay; encrypted-media; fullscreen; picture-in-picture"></iframe>
+                    </div>
+                    ${embed.type === 'cloud' ? `<p class="text-xs text-gemini-yellow">Если плеер educontent.cloud требует авторизацию — нажми кнопку «Открыть в новой вкладке» выше.</p>` : ''}
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+                    <div class="lg:col-span-7 space-y-4">
+                        <div class="bg-gemini-surface border border-gemini-border rounded-2xl p-5 space-y-3">
+                            <h2 class="text-base font-bold text-white">📖 Конспект по теме урока</h2>
+                            <p class="text-xs text-gemini-muted">${fmtMath(cat.summary)}</p>
+                            <div class="space-y-2.5 text-sm leading-relaxed text-gemini-text">
+                                ${cat.notes.map(n => `<div class="p-3.5 rounded-xl bg-gemini-bg border border-gemini-border leading-7">${fmtMath(n)}</div>`).join('')}
+                            </div>
+                        </div>
+                        <div class="bg-gemini-surface border border-gemini-red/30 rounded-2xl p-4 space-y-1.5">
+                            <div class="text-xs font-bold text-gemini-red uppercase">⚠️ Ловушки ФИПИ</div>
+                            <ul class="list-disc pl-4 space-y-1 text-xs text-gemini-text">
+                                ${cat.traps.map(tr => `<li>${fmtMath(tr)}</li>`).join('')}
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="lg:col-span-5 bg-gemini-surface border border-gemini-border rounded-2xl p-5 space-y-3 h-fit">
+                        <div class="flex items-center justify-between">
+                            <h2 class="text-base font-bold text-white">⚡ Ключевые формулы</h2>
+                            <button onclick="state.formulaUI.modId=${l.modId}; switchMainTab('formulas')" class="text-xs text-gemini-muted hover:text-white underline">В карточки →</button>
+                        </div>
+                        <div class="divide-y divide-gemini-border text-xs">
+                            ${cat.formulas.map(([name, tex]) => `
+                                <div class="py-2.5 flex items-center justify-between gap-3">
+                                    <span class="text-gemini-muted">${name}</span>
+                                    <span class="shrink-0">${fmtEq(tex)}</span>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                </div>
+            ` : state.lessonSubTab === 'practice' ? `
+                <div class="space-y-4">
+                    <div class="bg-gemini-surface border border-gemini-border rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+                        <div class="flex flex-wrap items-center gap-2 text-xs">
+                            <button onclick="state.practiceIncludeCompleted=false; regenerateLessonPractice(${l.id})" class="px-3 py-1.5 rounded-xl border ${!state.practiceIncludeCompleted ? 'bg-gemini-hover border-white/40 text-white font-semibold' : 'bg-gemini-bg border-gemini-border text-gemini-muted'}">Только текущий урок</button>
+                            <button onclick="state.practiceIncludeCompleted=true; regenerateLessonPractice(${l.id})" class="px-3 py-1.5 rounded-xl border ${state.practiceIncludeCompleted ? 'bg-gemini-hover border-white/40 text-white font-semibold' : 'bg-gemini-bg border-gemini-border text-gemini-muted'}">Текущий + пройденные (${state.completedLessons.length})</button>
+                        </div>
+                        <button onclick="regenerateLessonPractice(${l.id})" class="px-4 py-2 rounded-xl bg-white text-gemini-bg text-xs font-bold">↻ Новые числа (12 задач)</button>
+                    </div>
+                    ${l.isPart2 ? `
+                        <div class="bg-gemini-surface border border-gemini-purple/40 rounded-2xl p-4 space-y-2 text-xs">
+                            <div class="font-bold text-gemini-purple">📋 Чек-лист критериев ФИПИ для 2-й части (№${l.egeNum})</div>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-gemini-text">
+                                <label class="flex items-center gap-2"><input type="checkbox" class="accent-gemini-green"> Записано «Дано» в системе СИ</label>
+                                <label class="flex items-center gap-2"><input type="checkbox" class="accent-gemini-green"> Есть рисунок с силами и осями</label>
+                                <label class="flex items-center gap-2"><input type="checkbox" class="accent-gemini-green"> Исходные законы из кодификатора</label>
+                                <label class="flex items-center gap-2"><input type="checkbox" class="accent-gemini-green"> Обоснованы модели (ИСО, мат. точка)</label>
+                            </div>
+                        </div>
+                    ` : ''}
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        ${practice.map(t => renderTaskCard(t, 'study')).join('')}
+                    </div>
+                </div>
+            ` : `
+                <div class="bg-gemini-surface border border-gemini-border rounded-2xl p-5 space-y-3">
+                    <h2 class="text-base font-bold text-white">📝 Личные заметки к уроку ${l.id}</h2>
+                    <textarea oninput="state.notes[${l.id}]=this.value; saveState()" rows="8" placeholder="Запиши сюда выводы формул, тайм-коды сложных моментов или вопросы..." class="w-full p-3.5 rounded-xl bg-gemini-bg border border-gemini-border text-sm text-white focus:outline-none focus:border-white/40">${state.notes[l.id] || ''}</textarea>
+                </div>
+            `}
+        `;
+    }
+
+    // =========================================================================
+    // 10. ВКЛАДКА 2: БАНК ЗАДАЧ (NEOFAMILY STYLE)
+    // =========================================================================
+    function renderBankView() {
+        const f = state.bankFilter;
+        const filtered = state.tasks.filter(t => {
+            if (f.modId !== 'all' && String(t.modId) !== String(f.modId)) return false;
+            if (f.egeNum !== 'all' && String(t.egeNum) !== String(f.egeNum)) return false;
+            if (f.diff !== 'all' && t.diff !== f.diff) return false;
+            if (f.onlyCompleted && !state.completedLessons.includes(t.lessonId)) return false;
+            if (f.status === 'solved' && state.solved[t.id] !== 'correct') return false;
+            if (f.status === 'unsolved' && state.solved[t.id] === 'correct') return false;
+            if (f.status === 'fav' && !state.favorites.includes(t.id)) return false;
+            if (f.search && !t.text.toLowerCase().includes(f.search.toLowerCase())) return false;
+            return true;
+        });
+
+        document.getElementById('viewBank').innerHTML = `
+            <div class="bg-gemini-surface border border-gemini-border rounded-2xl p-5 space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                        <h1 class="text-xl font-extrabold text-white">🗂️ Банк задач ФИПИ</h1>
+                        <p class="text-xs text-gemini-muted">Найдено: ${filtered.length} из ${state.tasks.length}</p>
+                    </div>
+                    <button onclick="state.tasks.push(...LESSONS.slice(0,25).map(generateTaskForLesson)); updateHeaderCounts(); renderBankView(); showToast('Добавлено +25 новых задач!', 'green')" class="px-4 py-2 rounded-xl bg-white text-gemini-bg text-xs font-bold">+ Сгенерировать ещё 25</button>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2 text-xs">
+                    <select onchange="state.bankFilter.modId=this.value; renderBankView()" class="p-2.5 rounded-xl bg-gemini-bg border border-gemini-border text-white">
+                        <option value="all">Все модули</option>
+                        ${MODULES.map(m => `<option value="${m.id}" ${String(f.modId)===String(m.id)?'selected':''}>${m.title}</option>`).join('')}
+                    </select>
+                    <select onchange="state.bankFilter.egeNum=this.value; renderBankView()" class="p-2.5 rounded-xl bg-gemini-bg border border-gemini-border text-white">
+                        <option value="all">Любой № ЕГЭ</option>
+                        ${Array.from({length: 26}, (_, i) => i + 1).map(n => `<option value="${n}" ${String(f.egeNum)===String(n)?'selected':''}>Задание №${n}</option>`).join('')}
+                    </select>
+                    <select onchange="state.bankFilter.diff=this.value; renderBankView()" class="p-2.5 rounded-xl bg-gemini-bg border border-gemini-border text-white">
+                        <option value="all">Любая сложность</option>
+                        <option value="База" ${f.diff==='База'?'selected':''}>База</option>
+                        <option value="ЕГЭ" ${f.diff==='ЕГЭ'?'selected':''}>ЕГЭ</option>
+                        <option value="Профи" ${f.diff==='Профи'?'selected':''}>Профи</option>
+                    </select>
+                    <select onchange="state.bankFilter.status=this.value; renderBankView()" class="p-2.5 rounded-xl bg-gemini-bg border border-gemini-border text-white">
+                        <option value="all">Все статусы</option>
+                        <option value="unsolved" ${f.status==='unsolved'?'selected':''}>Не решённые</option>
+                        <option value="solved" ${f.status==='solved'?'selected':''}>Решённые</option>
+                        <option value="fav" ${f.status==='fav'?'selected':''}>Избранное</option>
+                    </select>
+                    <input type="text" value="${f.search}" oninput="state.bankFilter.search=this.value; renderBankView()" placeholder="Поиск по условию..." class="p-2.5 rounded-xl bg-gemini-bg border border-gemini-border text-white">
+                </div>
+                <label class="inline-flex items-center gap-2 cursor-pointer text-xs font-semibold text-gemini-green">
+                    <input type="checkbox" ${f.onlyCompleted?'checked':''} onchange="state.bankFilter.onlyCompleted=this.checked; renderBankView()" class="w-4 h-4 accent-gemini-green">
+                    <span>Только по пройденным урокам (${state.completedLessons.length}/108)</span>
+                </label>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                ${filtered.length ? filtered.slice(0, 30).map(t => renderTaskCard(t, 'bank')).join('') : '<div class="col-span-full p-10 text-center text-sm text-gemini-muted bg-gemini-surface rounded-2xl border border-gemini-border">Задач по выбранным фильтрам нет.</div>'}
+            </div>
+        `;
+    }
+
+    // =========================================================================
+    // 11. ВКЛАДКА 3: ФОРМУЛЫ И КАРТОЧКИ (ANKI + ТЕСТ)
+    // =========================================================================
+    function getFilteredFormulas() {
+        return ALL_FORMULAS.filter(f => {
+            if (state.formulaUI.onlyCompleted && !state.completedLessons.includes(f.lessonId)) return false;
+            if (state.formulaUI.modId !== 'all' && String(f.modId) !== String(state.formulaUI.modId)) return false;
+            return true;
+        });
+    }
+    function stepFormula(dir) {
+        const list = getFilteredFormulas();
+        if (!list.length) return;
+        state.formulaUI.idx = (state.formulaUI.idx + dir + list.length) % list.length;
+        state.formulaUI.flipped = false;
+        state.formulaUI.quizAns = null;
+        state.formulaUI.quizOpts = [];
+        renderFormulasView();
+    }
+    function markFormulaLearned(id, know) {
+        if (know) {
+            if (!state.formulaUI.learned.includes(id)) { state.formulaUI.learned.push(id); addXp(2); showToast('Выучено! +2 XP', 'green'); }
+        } else {
+            state.formulaUI.learned = state.formulaUI.learned.filter(x => x !== id);
+        }
+        saveState(); stepFormula(1);
+    }
+    function answerFormulaQuiz(chosen, correct) {
+        if (state.formulaUI.quizAns) return;
+        state.formulaUI.quizAns = chosen;
+        if (chosen === correct) { addXp(2); showToast('Верно! +2 XP', 'green'); }
+        else showToast('Неверно', 'red');
+        renderFormulasView();
+    }
+
+    function renderFormulasView() {
+        const ui = state.formulaUI;
+        const list = getFilteredFormulas();
+        if (ui.idx >= list.length) ui.idx = 0;
+        const card = list[ui.idx];
+
+        if (card && ui.mode === 'quiz' && (!ui.quizOpts || !ui.quizOpts.length)) {
+            const d = ALL_FORMULAS.filter(x => x.tex !== card.tex).sort(() => Math.random() - 0.5).slice(0, 3).map(x => x.tex);
+            ui.quizOpts = [card.tex, ...d].sort(() => Math.random() - 0.5);
+        }
+
+        document.getElementById('viewFormulas').innerHTML = `
+            <div class="bg-gemini-surface border border-gemini-border rounded-2xl p-5 flex flex-wrap items-center justify-between gap-3">
+                <div>
+                    <h1 class="text-xl font-extrabold text-white">⚡ Формулы кодификатора (${list.length})</h1>
+                    <p class="text-xs text-gemini-muted">Выучено: ${ui.learned.length} из ${ALL_FORMULAS.length}</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2 text-xs">
+                    <div class="inline-flex p-1 rounded-xl bg-gemini-bg border border-gemini-border">
+                        <button onclick="state.formulaUI.mode='flash'; state.formulaUI.flipped=false; renderFormulasView()" class="px-3 py-1.5 rounded-lg font-semibold ${ui.mode==='flash'?'bg-gemini-hover text-white':'text-gemini-muted'}">Anki</button>
+                        <button onclick="state.formulaUI.mode='quiz'; state.formulaUI.quizAns=null; state.formulaUI.quizOpts=[]; renderFormulasView()" class="px-3 py-1.5 rounded-lg font-semibold ${ui.mode==='quiz'?'bg-gemini-hover text-white':'text-gemini-muted'}">Тест</button>
+                    </div>
+                    <select onchange="state.formulaUI.modId=this.value; state.formulaUI.idx=0; state.formulaUI.quizOpts=[]; renderFormulasView()" class="p-2 rounded-xl bg-gemini-bg border border-gemini-border text-white">
+                        <option value="all">Все модули</option>
+                        ${MODULES.map(m => `<option value="${m.id}" ${String(ui.modId)===String(m.id)?'selected':''}>${m.title}</option>`).join('')}
+                    </select>
+                    <label class="inline-flex items-center gap-1.5 cursor-pointer text-gemini-green font-semibold">
+                        <input type="checkbox" ${ui.onlyCompleted?'checked':''} onchange="state.formulaUI.onlyCompleted=this.checked; state.formulaUI.idx=0; state.formulaUI.quizOpts=[]; renderFormulasView()">
+                        <span>Только пройденные</span>
+                    </label>
+                </div>
+            </div>
+            ${!card ? `<div class="p-10 text-center text-sm text-gemini-muted bg-gemini-surface rounded-2xl border border-gemini-border">Отметь пройденные уроки или сними фильтр.</div>` : ui.mode === 'flash' ? `
+                <div class="max-w-xl mx-auto bg-gemini-surface border border-gemini-border rounded-3xl p-6 sm:p-8 text-center space-y-6">
+                    <div class="text-xs text-gemini-muted">Карточка ${ui.idx + 1} / ${list.length} • Модуль ${card.modId}</div>
+                    <div onclick="state.formulaUI.flipped=!state.formulaUI.flipped; renderFormulasView()" class="cursor-pointer min-h-[160px] flex flex-col items-center justify-center p-6 rounded-2xl bg-gemini-bg border border-gemini-border hover:border-white/40 transition">
+                        ${!ui.flipped
+                            ? `<div class="text-lg sm:text-xl font-bold text-white">${card.name}</div><div class="text-xs text-gemini-muted mt-3">Нажми, чтобы увидеть формулу</div>`
+                            : `<div class="text-2xl sm:text-3xl text-white">${fmtEq(card.tex, true)}</div>`
+                        }
+                    </div>
+                    <div class="flex flex-wrap justify-center gap-2.5">
+                        <button onclick="stepFormula(-1)" class="px-4 py-2.5 rounded-xl bg-gemini-hover text-xs font-semibold">←</button>
+                        <button onclick="markFormulaLearned('${card.id}', false)" class="px-4 py-2.5 rounded-xl bg-gemini-red/15 text-gemini-red border border-gemini-red/30 text-xs font-bold">Не помню</button>
+                        <button onclick="markFormulaLearned('${card.id}', true)" class="px-4 py-2.5 rounded-xl bg-gemini-green text-gemini-bg text-xs font-bold">Знаю (+2 XP)</button>
+                        <button onclick="stepFormula(1)" class="px-4 py-2.5 rounded-xl bg-gemini-hover text-xs font-semibold">→</button>
+                    </div>
+                </div>
+            ` : `
+                <div class="max-w-xl mx-auto bg-gemini-surface border border-gemini-border rounded-3xl p-6 space-y-5">
+                    <div class="text-xs text-gemini-muted text-center">Вопрос ${ui.idx + 1} / ${list.length}</div>
+                    <div class="text-lg font-bold text-white text-center">${card.name}</div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        ${ui.quizOpts.map(opt => {
+                            let cls = 'bg-gemini-bg border-gemini-border hover:border-white/40';
+                            if (ui.quizAns) {
+                                if (opt === card.tex) cls = 'bg-gemini-green/20 border-gemini-green';
+                                else if (opt === ui.quizAns) cls = 'bg-gemini-red/20 border-gemini-red';
+                            }
+                            return `<button onclick="answerFormulaQuiz(decodeURIComponent('${encodeURIComponent(opt)}'), decodeURIComponent('${encodeURIComponent(card.tex)}'))" class="p-4 rounded-2xl border transition text-center ${cls}">${fmtEq(opt)}</button>`;
+                        }).join('')}
+                    </div>
+                    <div class="text-center"><button onclick="stepFormula(1)" class="px-5 py-2.5 rounded-xl bg-white text-gemini-bg text-xs font-bold">Дальше →</button></div>
+                </div>
+            `}
+        `;
+    }
+
+    // =========================================================================
+    // 12. ВКЛАДКА 4: РАБОТА НАД ОШИБКАМИ
+    // =========================================================================
+    function renderErrorsView() {
+        document.getElementById('viewErrors').innerHTML = `
+            <div class="bg-gemini-surface border border-gemini-border rounded-2xl p-5 flex flex-wrap items-center justify-between gap-3">
+                <div>
+                    <h1 class="text-xl font-extrabold text-white">🎯 Работа над ошибками (${state.errorTasks.length})</h1>
+                    <p class="text-xs text-gemini-muted">Все неверно решённые задачи попадают сюда автоматически.</p>
+                </div>
+                ${state.errorTasks.length ? `<button onclick="state.errorTasks=[]; saveState(); updateHeaderCounts(); renderErrorsView()" class="px-3.5 py-2 rounded-xl bg-gemini-hover text-xs text-gemini-red font-semibold">Очистить</button>` : ''}
+            </div>
+            ${!state.errorTasks.length ? `
+                <div class="p-12 text-center bg-gemini-surface border border-gemini-border rounded-2xl space-y-2">
+                    <div class="text-3xl">🎉</div>
+                    <div class="text-base font-bold text-white">Ошибок пока нет</div>
+                </div>
+            ` : `<div class="grid grid-cols-1 md:grid-cols-2 gap-4">${state.errorTasks.map(t => renderTaskCard(t, 'errors')).join('')}</div>`}
+        `;
+    }
+
+    // =========================================================================
+    // 13. ВКЛАДКА 5: ПРОБНИКИ ЕГЭ (26 ЗАДАНИЙ + ПО ПРОЙДЕННЫМ УРОКАМ)
+    // =========================================================================
+    let mockInterval = null;
+    function startMock(mode) {
+        let pool = [];
+        if (mode === 'completed') {
+            if (!state.completedLessons.length) { showToast('Сначала отметь хотя бы один пройденный урок', 'red'); return; }
+            state.completedLessons.slice(0, 26).forEach(lid => {
+                const l = LESSONS.find(x => x.id === lid);
+                if (l) pool.push(generateTaskForLesson(l));
+            });
+        } else {
+            for (let n = 1; n <= 26; n++) {
+                const match = LESSONS.find(l => l.egeNum === n) || LESSONS[rnd(0, LESSONS.length - 1)];
+                const t = generateTaskForLesson(match);
+                t.egeNum = n;
+                pool.push(t);
+            }
+        }
+        state.activeMock = {
+            title: mode === 'completed' ? 'Пробник по пройденным урокам' : 'Полный вариант ЕГЭ (26 заданий)',
+            tasks: pool, answers: {}, secondsLeft: 235 * 60, finished: false, primary: 0, score100: 0
+        };
+        clearInterval(mockInterval);
+        mockInterval = setInterval(() => {
+            if (!state.activeMock || state.activeMock.finished) { clearInterval(mockInterval); return; }
+            state.activeMock.secondsLeft--;
+            const el = document.getElementById('mockTimer');
+            if (el) el.textContent = formatTime(state.activeMock.secondsLeft);
+            if (state.activeMock.secondsLeft <= 0) finishMock();
+        }, 1000);
+        renderMocksView();
+    }
+    function formatTime(sec) {
+        const h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60), s = sec % 60;
+        return `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+    }
+    function finishMock() {
+        const m = state.activeMock;
+        if (!m || m.finished) return;
+        clearInterval(mockInterval);
+        let okCount = 0;
+        m.tasks.forEach(t => {
+            const val = (m.answers[t.id] || '').trim().replace(',', '.');
+            const ok = val && (val.toLowerCase() === String(t.answer).toLowerCase() || Math.abs(parseFloat(val) - parseFloat(t.answer)) < 0.05);
+            if (ok) okCount++;
+            else if (!state.errorTasks.some(e => e.id === t.id)) state.errorTasks.unshift(t);
+        });
+        m.primary = okCount;
+        m.score100 = Math.min(100, Math.round((okCount / m.tasks.length) * 100));
+        m.finished = true;
+        if (m.score100 > state.bestMockScore) state.bestMockScore = m.score100;
+        state.mockHistory.unshift({ title: m.title, date: new Date().toLocaleDateString('ru-RU'), primary: okCount, total: m.tasks.length, score100: m.score100 });
+        addXp(okCount * 5 + 25);
+        saveState(); updateHeaderCounts();
+        showToast(`Пробник завершён: ${m.score100} баллов!`, 'green');
+        renderMocksView();
+    }
+
+    function renderMocksView() {
+        const container = document.getElementById('viewMocks');
+        const m = state.activeMock;
+        if (!m) {
+            container.innerHTML = `
+                <div class="bg-gemini-surface border border-gemini-border rounded-2xl p-5 space-y-4">
+                    <h1 class="text-xl font-extrabold text-white">⏱️ Пробные варианты ЕГЭ</h1>
+                    <p class="text-xs text-gemini-muted">Таймер 235 минут, перевод в 100-балльную шкалу и автосбор ошибок.</p>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <button onclick="startMock('full')" class="p-4 rounded-2xl bg-gemini-bg border border-gemini-border hover:border-white/40 text-left transition">
+                            <div class="font-bold text-white text-sm">🎲 Полный вариант ЕГЭ (26 заданий)</div>
+                            <div class="text-xs text-gemini-muted mt-1">Все номера от 1 до 26 с новыми числами</div>
+                        </button>
+                        <button onclick="startMock('completed')" class="p-4 rounded-2xl bg-gemini-bg border border-gemini-green/40 hover:border-gemini-green text-left transition">
+                            <div class="font-bold text-gemini-green text-sm">✓ Пробник по пройденным урокам</div>
+                            <div class="text-xs text-gemini-muted mt-1">Строго по твоим ${state.completedLessons.length} пройденным урокам</div>
+                        </button>
+                    </div>
+                </div>
+                ${state.mockHistory.length ? `
+                    <div class="bg-gemini-surface border border-gemini-border rounded-2xl p-5 space-y-3">
+                        <h2 class="text-base font-bold text-white">История пробников (Лучший: ${state.bestMockScore} б.)</h2>
+                        <div class="divide-y divide-gemini-border text-xs">
+                            ${state.mockHistory.map(h => `<div class="py-2 flex justify-between"><span>${h.title} (${h.date})</span><span class="font-bold text-gemini-green">${h.primary}/${h.total} • ${h.score100} б.</span></div>`).join('')}
+                        </div>
+                    </div>
+                ` : ''}
+            `;
+            return;
+        }
+        container.innerHTML = `
+            <div class="sticky top-14 lg:top-2 z-20 bg-gemini-surface/95 backdrop-blur border border-gemini-border rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+                <div>
+                    <div class="font-bold text-white text-sm">${m.title}</div>
+                    <div class="text-xs text-gemini-muted">${m.finished ? `Итог: ${m.primary}/${m.tasks.length} (${m.score100} б.)` : 'Реши задания и нажми «Завершить»'}</div>
+                </div>
+                <div class="flex items-center gap-2">
+                    <span id="mockTimer" class="px-3 py-1.5 rounded-xl bg-gemini-bg border border-gemini-border font-mono text-xs text-gemini-yellow">${formatTime(m.secondsLeft)}</span>
+                    ${!m.finished
+                        ? `<button onclick="finishMock()" class="px-4 py-1.5 rounded-xl bg-gemini-green text-gemini-bg text-xs font-bold">Завершить</button>`
+                        : `<button onclick="state.activeMock=null; renderMocksView()" class="px-4 py-1.5 rounded-xl bg-white text-gemini-bg text-xs font-bold">К списку</button>`
+                    }
+                </div>
+            </div>
+            <div class="space-y-3">
+                ${m.tasks.map(t => `
+                    <div class="bg-gemini-surface border border-gemini-border rounded-2xl p-4 space-y-2">
+                        <div class="text-xs font-bold text-white">Задание №${t.egeNum} (Урок ${t.lessonId})</div>
+                        <div class="text-sm text-gemini-text">${fmtMath(t.text)}</div>
+                        <input type="text" ${m.finished?'disabled':''} value="${m.answers[t.id] || ''}" oninput="state.activeMock.answers['${t.id}']=this.value" placeholder="Ответ..." class="w-full sm:w-64 px-3 py-2 rounded-xl bg-gemini-bg border border-gemini-border text-sm text-white">
+                        ${m.finished ? `<div class="text-xs text-gemini-green">Ответ: <strong>${t.answer}</strong> • ${fmtMath(t.solution)}</div>` : ''}
+                    </div>
+                `).join('')}
+            </div>
+        `;
+    }
+
+    // =========================================================================
+    // 14. ВКЛАДКА 6: РЕАЛЬНЫЙ ОНЛАЙН-РЕЙТИНГ (БЕЗ БОТОВ, ДЛЯ GOOGLE SITES)
+    // =========================================================================
+    function copyTextFallback(text, msg) {
+        const ta = document.createElement('textarea');
+        ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+        document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, 99999);
+        document.execCommand('copy'); document.body.removeChild(ta);
+        showToast(msg, 'green');
+    }
+    function copyRoomCode() { const c = (state.profile.roomCode || 'ОБЩИЙ').toUpperCase(); copyTextFallback(c, `Код «${c}» скопирован!`); }
+    function selectAvatar(em) { state.profile.avatar = em; saveState(); updateHeaderCounts(); renderLeaderboardView(); }
+    function saveProfile() {
+        state.profile.name = (document.getElementById('profNameIn').value || '').trim() || 'Ученик';
+        state.profile.roomCode = ((document.getElementById('profClassIn').value || '').trim() || 'ОБЩИЙ').toUpperCase();
+        saveState(); updateHeaderCounts(); syncCloudLeaderboard(true);
+    }
+    function saveCloudSettings() {
+        const mode = document.getElementById('cloudModeSel').value;
+        const url = document.getElementById('cloudUrlIn').value.trim();
+        state.cloudOverride = {
+            mode,
+            firebaseDbUrl: mode === 'firebase' ? url : '',
+            googleScriptUrl: mode === 'gas' ? url : ''
+        };
+        saveState(false);
+        syncCloudLeaderboard(true);
+    }
+
+    function renderLeaderboardView() {
+        const cfg = getActiveCloud();
+        const myRoom = (state.profile.roomCode || 'ОБЩИЙ').trim().toUpperCase();
+        const stMap = {
+            online: { text: `Онлайн • Синхронизировано ${cloudState.lastSync}`, cls: 'bg-gemini-green/15 text-gemini-green border-gemini-green/40', dot: 'bg-gemini-green' },
+            error: { text: 'Ошибка подключения к облаку', cls: 'bg-gemini-red/15 text-gemini-red border-gemini-red/40', dot: 'bg-gemini-red' },
+            local: { text: 'Локальный режим (облако не подключено)', cls: 'bg-gemini-hover text-gemini-muted border-gemini-border', dot: 'bg-gemini-muted' }
+        };
+        const st = stMap[cloudState.status] || stMap.local;
+        const users = (cloudState.users && cloudState.users.length ? [...cloudState.users] : [getMyLeaderboardPayload()])
+            .sort((a, b) => (b.xp || 0) - (a.xp || 0));
+
+        const curMode = state.cloudOverride?.mode || CLOUD_CONFIG.mode || 'none';
+        const curUrl = state.cloudOverride?.firebaseDbUrl || state.cloudOverride?.googleScriptUrl || CLOUD_CONFIG.firebaseDbUrl || CLOUD_CONFIG.googleScriptUrl || '';
+
+        document.getElementById('viewLeaderboard').innerHTML = `
+            <div class="bg-gemini-surface border border-gemini-border rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+                <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold border ${st.cls}">
+                    <span class="w-2 h-2 rounded-full ${st.dot}"></span>${st.text}
+                </span>
+                <div class="flex flex-wrap gap-2">
+                    <button onclick="openCloudGuideModal()" class="px-3.5 py-1.5 rounded-xl bg-gemini-green/15 border border-gemini-green/40 text-xs font-bold text-gemini-green">☁️ Как подключить общий рейтинг за 3 мин</button>
+                    <button onclick="syncCloudLeaderboard(true)" class="px-3.5 py-1.5 rounded-xl bg-gemini-hover border border-gemini-border text-xs font-semibold text-white">↻ Обновить</button>
+                </div>
+            </div>
+
+            <!-- Профиль ученика -->
+            <div class="bg-gemini-surface border border-gemini-border rounded-2xl p-5 space-y-4">
+                <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
+                    <div class="md:col-span-5"><label class="block text-xs text-gemini-muted mb-1">Твоё имя</label><input id="profNameIn" type="text" maxlength="24" value="${state.profile.name || ''}" class="w-full px-3.5 py-2 rounded-xl bg-gemini-bg border border-gemini-border text-sm text-white"></div>
+                    <div class="md:col-span-4"><label class="block text-xs text-gemini-muted mb-1">Комната класса</label><input id="profClassIn" type="text" maxlength="20" value="${myRoom}" class="w-full px-3.5 py-2 rounded-xl bg-gemini-bg border border-gemini-border text-sm text-white uppercase"></div>
+                    <div class="md:col-span-3 flex gap-2"><button onclick="saveProfile()" class="flex-1 py-2 rounded-xl bg-white text-gemini-bg text-sm font-bold">Сохранить</button><button onclick="copyRoomCode()" class="px-3 py-2 rounded-xl bg-gemini-hover text-xs text-white" title="Скопировать код">📋</button></div>
+                </div>
+                <div class="flex flex-wrap gap-1.5">${AVATAR_OPTIONS.map(em => `<button onclick="selectAvatar('${em}')" class="w-9 h-9 rounded-xl border text-base flex items-center justify-center ${state.profile.avatar===em?'bg-gemini-hover border-white':'bg-gemini-bg border-gemini-border'}">${em}</button>`).join('')}</div>
+            </div>
+
+            <!-- Настройка облака (Firebase REST / Google Apps Script) -->
+            <div class="bg-gemini-surface border border-gemini-border rounded-2xl p-4 space-y-3">
+                <div class="text-xs font-bold text-white uppercase">Настройка общей базы для Google Sites (fetch REST API)</div>
+                <div class="grid grid-cols-1 md:grid-cols-12 gap-2 text-xs">
+                    <select id="cloudModeSel" class="md:col-span-3 p-2.5 rounded-xl bg-gemini-bg border border-gemini-border text-white">
+                        <option value="none" ${curMode==='none'?'selected':''}>Локальный режим</option>
+                        <option value="firebase" ${curMode==='firebase'?'selected':''}>Firebase Realtime DB</option>
+                        <option value="gas" ${curMode==='gas'?'selected':''}>Google Apps Script</option>
+                    </select>
+                    <input id="cloudUrlIn" type="text" value="${curUrl}" placeholder="https://xxx-default-rtdb.europe-west1.firebasedatabase.app" class="md:col-span-7 p-2.5 rounded-xl bg-gemini-bg border border-gemini-border text-white">
+                    <button onclick="saveCloudSettings()" class="md:col-span-2 py-2.5 rounded-xl bg-gemini-green text-gemini-bg font-bold">Подключить</button>
+                </div>
+            </div>
+
+            <!-- Таблица участников (без ботов) -->
+            <div class="bg-gemini-surface border border-gemini-border rounded-2xl overflow-hidden">
+                <div class="p-4 border-b border-gemini-border flex items-center justify-between">
+                    <h2 class="text-lg font-extrabold text-white">🏆 Рейтинг комнаты «${myRoom}» (${users.length})</h2>
+                    <span class="text-xs text-gemini-muted">Только реальные ученики</span>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse text-sm">
+                        <thead><tr class="border-b border-gemini-border text-[11px] uppercase text-gemini-muted bg-gemini-bg/50"><th class="py-3 px-4">#</th><th class="py-3 px-4">Участник</th><th class="py-3 px-4">XP</th><th class="py-3 px-4">Задач</th><th class="py-3 px-4">Уроков</th><th class="py-3 px-4">Пробник</th></tr></thead>
+                        <tbody class="divide-y divide-gemini-border">
+                            ${users.map((u, i) => {
+                                const isMe = u.id === state.uid;
+                                return `<tr class="${isMe?'bg-white/5':''}"><td class="py-3 px-4 font-bold">${i===0?'🥇':i===1?'🥈':i===2?'🥉':i+1}</td><td class="py-3 px-4 font-semibold text-white">${u.avatar||'🚀'} ${u.name||'Ученик'} ${isMe?'(Ты)':''}</td><td class="py-3 px-4 font-bold text-gemini-yellow">${u.xp||0} XP</td><td class="py-3 px-4 text-gemini-muted">${u.solvedCount||0}</td><td class="py-3 px-4 text-gemini-muted">${u.completedCount||0}/108</td><td class="py-3 px-4 text-gemini-green font-semibold">${u.bestMockScore||0} б.</td></tr>`;
+                            }).join('')}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        `;
+    }
+
+    // =========================================================================
+    // 15. ЭКСПОРТ / ИМПОРТ ПРОГРЕССА
+    // =========================================================================
+    function getExportPayload() {
+        return JSON.stringify({
+            completedLessons: state.completedLessons, customUrls: state.customUrls, solved: state.solved,
+            errorTasks: state.errorTasks, favorites: state.favorites, notes: state.notes,
+            xp: state.xp, bestMockScore: state.bestMockScore, mockHistory: state.mockHistory,
+            learnedFormulas: state.formulaUI.learned, profile: state.profile
+        });
+    }
+    function copyProgressCode() { copyTextFallback(btoa(unescape(encodeURIComponent(getExportPayload()))), 'Код прогресса скопирован!'); }
+    function downloadProgressJson() {
+        const blob = new Blob([getExportPayload()], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a'); a.href = url; a.download = 'ege_physics_108_progress.json'; a.click();
+        URL.revokeObjectURL(url); showToast('Файл скачан!', 'green');
+    }
+    function applyImportedData(d) {
+        if (d.completedLessons) state.completedLessons = d.completedLessons;
+        if (d.customUrls) state.customUrls = d.customUrls;
+        if (d.solved) state.solved = d.solved;
+        if (d.errorTasks) state.errorTasks = d.errorTasks;
+        if (d.favorites) state.favorites = d.favorites;
+        if (d.notes) state.notes = d.notes;
+        if (typeof d.xp === 'number') state.xp = d.xp;
+        if (typeof d.bestMockScore === 'number') state.bestMockScore = d.bestMockScore;
+        if (d.mockHistory) state.mockHistory = d.mockHistory;
+        if (d.learnedFormulas) state.formulaUI.learned = d.learnedFormulas;
+        if (d.profile) state.profile = { ...state.profile, ...d.profile };
+        saveState(); closeModal('syncModal'); switchMainTab(state.mainTab);
+        showToast('Прогресс восстановлен!', 'green');
+    }
+    function importProgressCode() {
+        try {
+            const raw = document.getElementById('importCodeInput').value.trim();
+            applyImportedData(JSON.parse(raw.startsWith('{') ? raw : decodeURIComponent(escape(atob(raw)))));
+        } catch (e) { showToast('Неверный код', 'red'); }
+    }
+    function uploadProgressJson(ev) {
+        const file = ev.target.files[0]; if (!file) return;
+        const r = new FileReader();
+        r.onload = () => { try { applyImportedData(JSON.parse(r.result)); } catch (e) { showToast('Ошибка JSON', 'red'); } };
+        r.readAsText(file);
+    }
+
+    window.addEventListener('DOMContentLoaded', () => { switchMainTab('study'); });
+    </script>
+</body>
+</html>
