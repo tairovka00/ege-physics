@@ -349,6 +349,17 @@
         </div>
     </div>
 
+    <!-- МОДАЛЬНОЕ ОКНО: МИНИ-ПРОФИЛЬ УЧЕНИКА (СТАТИСТИКА ПО №1–26) -->
+    <div id="userProfileModal" onclick="if(event.target===this) closeModal('userProfileModal')" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-3">
+        <div class="bg-gemini-surface border border-gemini-border rounded-2xl max-w-3xl w-full max-h-[90vh] overflow-y-auto p-5 space-y-4">
+            <div class="flex items-center justify-between border-b border-gemini-border pb-3">
+                <h3 class="text-lg font-extrabold text-white">📊 Мини-профиль ученика</h3>
+                <button onclick="closeModal('userProfileModal')" class="px-3 py-1 rounded-xl bg-gemini-hover text-gemini-muted hover:text-white">✕</button>
+            </div>
+            <div id="userProfileModalBody" class="space-y-4"></div>
+        </div>
+    </div>
+
     <!-- КОНТЕЙНЕР УВЕДОМЛЕНИЙ -->
     <div id="toastBox" class="fixed bottom-16 lg:bottom-5 right-4 z-50 space-y-2 pointer-events-none"></div>
 
@@ -1021,165 +1032,766 @@
     });
 
     // =========================================================================
-    // 4. РАСШИРЕННЫЙ ГЕНЕРАТОР ЗАДАЧ ФИПИ (МЕХАНИКА, МКТ, SVG-ГРАФИКИ И ДР.)
+    // 4. ПОЛНАЯ БИБЛИОТЕКА ПРОТОТИПОВ ФИПИ (№1–№26, ПО 3–5 ПРОТОТИПОВ НА НОМЕР)
     // =========================================================================
-    function rnd(min, max) { return Math.floor(Math.random() * (max - min + 1)) + min; }
-    function rAns(v) { return String(Math.round(v * 100) / 100); }
+    let _activeRng = Math.random;
+    function setSeed(seed) {
+        let a = seed >>> 0;
+        _activeRng = function() {
+            a |= 0; a = (a + 0x6D2B79F5) | 0;
+            let t = Math.imul(a ^ (a >>> 15), 1 | a);
+            t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+            return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+    }
+    function resetRng() { _activeRng = Math.random; }
+    function rnd(min, max) { return Math.floor(_activeRng() * (max - min + 1)) + min; }
+    function pick(arr) { return arr[Math.floor(_activeRng() * arr.length)]; }
+    function rAns(v) {
+        const n = Math.round(v * 100) / 100;
+        return String(Object.is(n, -0) ? 0 : n);
+    }
 
-    // Динамический SVG-график v_x(t) или p(V)
-    function svgLineGraph(xLabel, yLabel, x1, y1, x2, y2, color = '#34D399') {
-        return `<svg viewBox="0 0 240 120" class="w-full max-w-[260px] h-auto my-2 bg-[#131314] rounded-xl border border-[#2F3136]">
-            <line x1="34" y1="100" x2="225" y2="100" stroke="#9AA0A6" stroke-width="1.2"/>
-            <line x1="34" y1="100" x2="34" y2="12" stroke="#9AA0A6" stroke-width="1.2"/>
-            <line x1="40" y1="78" x2="205" y2="28" stroke="${color}" stroke-width="2.5"/>
-            <circle cx="40" cy="78" r="3.5" fill="${color}"/>
-            <circle cx="205" cy="28" r="3.5" fill="${color}"/>
-            <line x1="205" y1="28" x2="205" y2="100" stroke="#2F3136" stroke-dasharray="3,3"/>
-            <line x1="34" y1="28" x2="205" y2="28" stroke="#2F3136" stroke-dasharray="3,3"/>
-            <text x="218" y="114" fill="#9AA0A6" font-size="10">${xLabel}</text>
-            <text x="8" y="18" fill="#9AA0A6" font-size="10">${yLabel}</text>
-            <text x="8" y="81" fill="#E3E3E3" font-size="10">${y1}</text>
-            <text x="8" y="31" fill="#E3E3E3" font-size="10">${y2}</text>
-            <text x="36" y="114" fill="#E3E3E3" font-size="10">${x1}</text>
+    const EGE_NUM_META = {
+        1:  { short: 'Кинематика', part: 1, modId: 1, lessonId: 1 },
+        2:  { short: 'Динамика', part: 1, modId: 1, lessonId: 8 },
+        3:  { short: 'ЗСИ / Энергия', part: 1, modId: 2, lessonId: 17 },
+        4:  { short: 'Статика / Колеб.', part: 1, modId: 2, lessonId: 24 },
+        5:  { short: 'Механика (выб.)', part: 1, modId: 1, lessonId: 15 },
+        6:  { short: 'Механика (соотв.)', part: 1, modId: 1, lessonId: 6 },
+        7:  { short: 'МКТ / Газы', part: 1, modId: 3, lessonId: 35 },
+        8:  { short: 'Термодинамика', part: 1, modId: 3, lessonId: 45 },
+        9:  { short: 'МКТ/Влажн. (выб.)', part: 1, modId: 3, lessonId: 40 },
+        10: { short: 'МКТ/ТД (соотв.)', part: 1, modId: 3, lessonId: 37 },
+        11: { short: 'Электростатика', part: 1, modId: 4, lessonId: 54 },
+        12: { short: 'Ток / Магнетизм', part: 1, modId: 4, lessonId: 62 },
+        13: { short: 'Индукция / Оптика', part: 1, modId: 5, lessonId: 75 },
+        14: { short: 'Эл-магн. (выб.)', part: 1, modId: 4, lessonId: 67 },
+        15: { short: 'Эл-магн. (соотв.)', part: 1, modId: 4, lessonId: 56 },
+        16: { short: 'Ядерная / Кванты', part: 1, modId: 7, lessonId: 97 },
+        17: { short: 'Фотоэфф. (соотв.)', part: 1, modId: 7, lessonId: 100 },
+        18: { short: 'Теория (все)', part: 1, modId: 7, lessonId: 106 },
+        19: { short: 'Погрешность', part: 1, modId: 7, lessonId: 104 },
+        20: { short: 'Эксперимент', part: 1, modId: 7, lessonId: 104 },
+        21: { short: 'Качественная', part: 2, modId: 3, lessonId: 47 },
+        22: { short: 'Механика (2ч)', part: 2, modId: 1, lessonId: 7 },
+        23: { short: 'МКТ/Эл/Опт (2ч)', part: 2, modId: 4, lessonId: 58 },
+        24: { short: 'МКТ и ТД (2ч)', part: 2, modId: 3, lessonId: 50 },
+        25: { short: 'Эл-магн/Опт (2ч)', part: 2, modId: 4, lessonId: 59 },
+        26: { short: 'Механика+об. (2ч)', part: 2, modId: 1, lessonId: 12 }
+    };
+
+    // SVG-графика для задач ФИПИ
+    function svgLineGraph(xLabel, yLabel, x1, y1, x2, y2, color = '#34D399', descending = false) {
+        const py1 = descending ? 28 : 78;
+        const py2 = descending ? 78 : 28;
+        return `<svg viewBox="0 0 245 122" class="w-full max-w-[265px] h-auto my-2 bg-[#131314] rounded-xl border border-[#2F3136]">
+            <line x1="36" y1="100" x2="230" y2="100" stroke="#9AA0A6" stroke-width="1.2"/>
+            <line x1="36" y1="100" x2="36" y2="12" stroke="#9AA0A6" stroke-width="1.2"/>
+            <line x1="42" y1="${py1}" x2="205" y2="${py2}" stroke="${color}" stroke-width="2.5"/>
+            <circle cx="42" cy="${py1}" r="3.5" fill="${color}"/>
+            <circle cx="205" cy="${py2}" r="3.5" fill="${color}"/>
+            <line x1="205" y1="${py2}" x2="205" y2="100" stroke="#2F3136" stroke-dasharray="3,3"/>
+            <line x1="36" y1="${py2}" x2="205" y2="${py2}" stroke="#2F3136" stroke-dasharray="3,3"/>
+            <line x1="36" y1="${py1}" x2="42" y2="${py1}" stroke="#2F3136"/>
+            <text x="214" y="114" fill="#9AA0A6" font-size="10">${xLabel}</text>
+            <text x="6" y="18" fill="#9AA0A6" font-size="10">${yLabel}</text>
+            <text x="6" y="${py1 + 3}" fill="#E3E3E3" font-size="10">${y1}</text>
+            <text x="6" y="${py2 + 3}" fill="#E3E3E3" font-size="10">${y2}</text>
+            <text x="38" y="114" fill="#E3E3E3" font-size="10">${x1}</text>
             <text x="198" y="114" fill="#E3E3E3" font-size="10">${x2}</text>
         </svg>`;
     }
 
-    function generateTaskForLesson(lesson) {
-        const gens = {
-            math: [
-                () => { const v = rnd(2, 10) * 18; return { q: `Переведите скорость $${v}\\text{ км/ч}$ в м/с.`, a: rAns(v/3.6), h: 'Разделите на 3.6.', s: `$v = \\frac{${v}}{3.6} = ${v/3.6}\\text{ м/с}$.`, d: 'База' }; },
-                () => { const f = rnd(2, 10) * 2; return { q: `Сила $F = ${f}\\text{ Н}$ направлена под углом $60^\\circ$ к оси $OX$. Найдите проекцию $F_x$ (в Н).`, a: rAns(f*0.5), h: '$F_x = F\\cos 60^\\circ$.', s: `$F_x = ${f} \\cdot 0.5 = ${f*0.5}\\text{ Н}$.`, d: 'ЕГЭ' }; },
-                () => { const ax = 3 * rnd(1, 4), ay = 4 * (ax / 3); return { q: `Проекции вектора силы на оси равны $F_x = ${ax}\\text{ Н}$ и $F_y = ${ay}\\text{ Н}$. Найдите модуль силы $F$ (в Н).`, a: String(5 * (ax / 3)), h: '$F = \\sqrt{F_x^2 + F_y^2}$.', s: `$F = \\sqrt{${ax}^2 + ${ay}^2} = ${5 * (ax / 3)}\\text{ Н}$.`, d: 'База' }; }
-            ],
-            kin: [
-                () => { const v0 = rnd(2, 10), a = rnd(1, 5), t = rnd(2, 8); return { q: `Тело движется с $v_0 = ${v0}\\text{ м/с}$ и ускорением $a = ${a}\\text{ м/с}^2$. Найдите скорость через $t = ${t}\\text{ с}$ (в м/с).`, a: String(v0+a*t), h: '$v = v_0 + at$.', s: `$v = ${v0} + ${a}\\cdot${t} = ${v0+a*t}\\text{ м/с}$.`, d: 'База' }; },
-                () => { const v0 = rnd(2, 8), a = rnd(2, 6), t = rnd(2, 6); return { q: `Найдите путь тела за $t = ${t}\\text{ с}$, если $v_0 = ${v0}\\text{ м/с}$, $a = ${a}\\text{ м/с}^2$ (в м).`, a: rAns(v0*t + a*t*t/2), h: '$S = v_0t + \\frac{at^2}{2}$.', s: `$S = ${v0}\\cdot${t} + \\frac{${a}\\cdot${t}^2}{2} = ${rAns(v0*t+a*t*t/2)}\\text{ м}$.`, d: 'ЕГЭ' }; },
-                () => { const v0 = rnd(6, 16), a = 2; return { q: `Автомобиль тормозит с начальной скорости $v_0 = ${v0}\\text{ м/с}$ с ускорением $a = ${a}\\text{ м/с}^2$ до полной остановки. Найдите тормозной путь (в м).`, a: rAns(v0*v0/(2*a)), h: '$S = \\frac{v_0^2}{2a}$.', s: `$S = \\frac{${v0}^2}{2\\cdot${a}} = ${rAns(v0*v0/(2*a))}\\text{ м}$.`, d: 'ЕГЭ' }; },
-                () => { const s1 = rnd(20, 60), s2 = rnd(30, 80), t1 = rnd(2, 5), t2 = rnd(3, 5); return { q: `Первые $${s1}\\text{ м}$ велосипедист проехал за $${t1}\\text{ с}$, а следующие $${s2}\\text{ м}$ — за $${t2}\\text{ с}$. Найдите среднюю путевую скорость (в м/с).`, a: rAns((s1+s2)/(t1+t2)), h: '$v_{\\text{ср}} = \\frac{S_1+S_2}{t_1+t2}$.', s: `$v_{\\text{ср}} = \\frac{${s1}+${s2}}{${t1}+${t2}} = ${rAns((s1+s2)/(t1+t2))}\\text{ м/с}$.`, d: 'ЕГЭ' }; }
-            ],
-            kin_g: [
-                () => { const v1 = rnd(2, 8), v2 = v1 + rnd(4, 12), t = rnd(2, 6); return { q: `По графику $v_x(t)$ найдите путь тела за $t = ${t}\\text{ с}$ (в м). ${svgLineGraph('t, с', 'v, м/с', 0, v1, t, v2, '#34D399')}`, a: rAns((v1+v2)/2*t), h: 'Площадь трапеции под графиком $v_x(t)$.', s: `$S = \\frac{${v1}+${v2}}{2}\\cdot${t} = ${rAns((v1+v2)/2*t)}\\text{ м}$.`, d: 'ЕГЭ' }; },
-                () => { const v1 = rnd(2, 6), a = rnd(2, 5), t = rnd(2, 5), v2 = v1 + a*t; return { q: `По графику $v_x(t)$ определите модуль ускорения тела (в $\\text{м/с}^2$). ${svgLineGraph('t, с', 'v, м/с', 0, v1, t, v2, '#FBBF24')}`, a: String(a), h: '$a_x = \\frac{v_2 - v_1}{t}$.', s: `$a_x = \\frac{${v2}-${v1}}{${t}} = ${a}\\text{ м/с}^2$.`, d: 'База' }; }
-            ],
-            kin_c: [
-                () => { const v = rnd(4, 12), r = rnd(2, 8); return { q: `Точка движется по окружности $R = ${r}\\text{ м}$ со скоростью $v = ${v}\\text{ м/с}$. Найдите центростремительное ускорение (в $\\text{м/с}^2$).`, a: rAns(v*v/r), h: '$a_{\\text{ц}} = \\frac{v^2}{R}$.', s: `$a_{\\text{ц}} = \\frac{${v}^2}{${r}} = ${rAns(v*v/r)}\\text{ м/с}^2$.`, d: 'База' }; },
-                () => { const v1 = rnd(10, 20), v2 = rnd(5, 15); return { q: `Два автомобиля едут навстречу друг другу со скоростями $v_1 = ${v1}\\text{ м/с}$ и $v_2 = ${v2}\\text{ м/с}$. Чему равен модуль скорости первого относительно второго (в м/с)?`, a: String(v1+v2), h: 'При встречном движении скорости складываются.', s: `$v_{\\text{отн}} = ${v1} + ${v2} = ${v1+v2}\\text{ м/с}$.`, d: 'База' }; }
-            ],
-            kin_f: [
-                () => { const t = rnd(2, 6); return { q: `Камень свободно падает без начальной скорости $t = ${t}\\text{ с}$. С какой высоты он упал ($g = 10\\text{ м/с}^2$)?`, a: String(5*t*t), h: '$h = \\frac{gt^2}{2}$.', s: `$h = \\frac{10\\cdot${t}^2}{2} = ${5*t*t}\\text{ м}$.`, d: 'ЕГЭ' }; },
-                () => { const v0 = rnd(10, 30); return { q: `Тело бросили вертикально вверх со скоростью $v_0 = ${v0}\\text{ м/с}$. Через сколько секунд оно достигнет верхней точки ($g = 10\\text{ м/с}^2$)?`, a: rAns(v0/10), h: '$t = \\frac{v_0}{g}$.', s: `$t = \\frac{${v0}}{10} = ${rAns(v0/10)}\\text{ с}$.`, d: 'ЕГЭ' }; }
-            ],
-            dyn: [
-                () => { const m = rnd(2, 10), a = rnd(2, 8); return { q: `Тело массой $m = ${m}\\text{ кг}$ движется с ускорением $a = ${a}\\text{ м/с}^2$. Найдите модуль равнодействующей силы (в Н).`, a: String(m*a), h: '$F = ma$.', s: `$F = ${m}\\cdot${a} = ${m*a}\\text{ Н}$.`, d: 'База' }; },
-                () => { const m = rnd(2, 10), mu = rnd(1, 5)/10; return { q: `Брусок массой $m = ${m}\\text{ кг}$ скользит по горизонтальной поверхности ($\\mu = ${mu}$). Найдите силу трения (в Н, $g = 10\\text{ м/с}^2$).`, a: rAns(mu*m*10), h: '$F_{\\text{тр}} = \\mu mg$.', s: `$F_{\\text{тр}} = ${mu}\\cdot${m}\\cdot 10 = ${rAns(mu*m*10)}\\text{ Н}$.`, d: 'ЕГЭ' }; },
-                () => { const m = 5, mu = 0.4, f = rnd(5, 15); return { q: `Ловушка ФИПИ! На покоящийся брусок $m = ${m}\\text{ кг}$ ($\\mu = ${mu}$) действует горизонтальная сила $F = ${f}\\text{ Н}$. Найдите силу трения (в Н, $g = 10\\text{ м/с}^2$).`, a: String(f), h: 'Сначала проверь $\\mu mg = 20\\text{ Н}$. Сила $F$ меньше, значит брусок покоится!', s: `Так как $F = ${f}\\text{ Н} < \\mu mg = 20\\text{ Н}$, действует трение покоя: $F_{\\text{тр}} = F = ${f}\\text{ Н}$.`, d: 'Профи' }; }
-            ],
-            dyn_k: [
-                () => { const a2 = rnd(1, 5); return { q: `В системе с одним подвижным блоком ось блока поднимается с ускорением $a = ${a2}\\text{ м/с}^2$. С каким ускорением движется свободный конец нити (в $\\text{м/с}^2$)?`, a: String(a2*2), h: 'Кинематическая связь подвижного блока: $a_1 = 2a_2$.', s: `$a_1 = 2\\cdot${a2} = ${a2*2}\\text{ м/с}^2$.`, d: 'Профи' }; }
-            ],
-            p2: [
-                () => ({ q: `Сколько первичных баллов максимально дают за задачу №26 (включая обоснование)?`, a: '4', h: '1 балл за обоснование + 3 за решение.', s: 'Максимум 4 первичных балла.', d: 'База' })
-            ],
-            imp: [
-                () => { const m1 = rnd(2, 6), v1 = rnd(4, 10), m2 = rnd(2, 6); return { q: `Тележка $m_1 = ${m1}\\text{ кг}$ ($v_1 = ${v1}\\text{ м/с}$) неупруго сцепляется с покоящейся тележкой $m_2 = ${m2}\\text{ кг}$. Найдите их общую скорость (в м/с).`, a: rAns(m1*v1/(m1+m2)), h: '$m_1v_1 = (m_1+m_2)u$.', s: `$u = \\frac{${m1}\\cdot${v1}}{${m1+m2}} = ${rAns(m1*v1/(m1+m2))}\\text{ м/с}$.`, d: 'ЕГЭ' }; },
-                () => { const f = rnd(5, 20), t = rnd(2, 6); return { q: `На тело в течение $t = ${t}\\text{ с}$ действует постоянная сила $F = ${f}\\text{ Н}$. Найдите модуль изменения импульса тела (в $\\text{кг}\\cdot\\text{м/с}$).`, a: String(f*t), h: '$\\Delta p = F\\Delta t$.', s: `$\\Delta p = ${f}\\cdot${t} = ${f*t}\\text{ кг}\\cdot\\text{м/с}$.`, d: 'База' }; }
-            ],
-            ene: [
-                () => { const m = rnd(2, 8), v = rnd(3, 12); return { q: `Найдите кинетическую энергию тела массой $m = ${m}\\text{ кг}$ при скорости $v = ${v}\\text{ м/с}$ (в Дж).`, a: rAns(m*v*v/2), h: '$E_k = \\frac{mv^2}{2}$.', s: `$E_k = \\frac{${m}\\cdot${v}^2}{2} = ${rAns(m*v*v/2)}\\text{ Дж}$.`, d: 'База' }; },
-                () => { const k = rnd(2, 8)*100, x = rnd(2, 5)/10; return { q: `Пружину жёсткостью $k = ${k}\\text{ Н/м}$ сжали на $\\Delta x = ${x}\\text{ м}$. Найдите её потенциальную энергию (в Дж).`, a: rAns(k*x*x/2), h: '$E_p = \\frac{k\\Delta x^2}{2}$.', s: `$E_p = \\frac{${k}\\cdot${x}^2}{2} = ${rAns(k*x*x/2)}\\text{ Дж}$.`, d: 'ЕГЭ' }; }
-            ],
-            stat: [
-                () => { const f1 = rnd(10, 40), l1 = rnd(2, 6), l2 = rnd(2, 5); return { q: `К плечу рычага $l_1 = ${l1}\\text{ м}$ приложена сила $F_1 = ${f1}\\text{ Н}$. Какая сила $F_2$ уравновесит рычаг на плече $l_2 = ${l2}\\text{ м}$?`, a: rAns(f1*l1/l2), h: '$F_1l_1 = F_2l_2$.', s: `$F_2 = \\frac{${f1}\\cdot${l1}}{${l2}} = ${rAns(f1*l1/l2)}\\text{ Н}$.`, d: 'База' }; }
-            ],
-            hydr: [
-                () => { const h = rnd(2, 12); return { q: `Найдите гидростатическое давление воды ($\\rho = 1000\\text{ кг/м}^3$) на глубине $h = ${h}\\text{ м}$ (в кПа).`, a: String(h*10), h: '$p = \\rho g h$.', s: `$p = 1000\\cdot 10\\cdot ${h} = ${h*10}\\text{ кПа}$.`, d: 'ЕГЭ' }; },
-                () => { const m = rnd(2, 10); return { q: `Деревянный брусок массой $m = ${m}\\text{ кг}$ плавает на поверхности воды. Чему равна сила Архимеда (в Н, $g = 10\\text{ м/с}^2$)?`, a: String(m*10), h: 'При плавании $F_A = mg$.', s: `$F_A = ${m}\\cdot 10 = ${m*10}\\text{ Н}$.`, d: 'ЕГЭ' }; }
-            ],
-            osc: [
-                () => { const v = rnd(2, 8)*10, f = rnd(2, 5); return { q: `Скорость волны $v = ${v}\\text{ м/с}$, частота $\\nu = ${f}\\text{ Гц}$. Найдите длину волны (в м).`, a: rAns(v/f), h: '$\\lambda = \\frac{v}{\\nu}$.', s: `$\\lambda = \\frac{${v}}{${f}} = ${rAns(v/f)}\\text{ м}$.`, d: 'База' }; },
-                () => { const t = rnd(2, 8); return { q: `Период колебаний пружинного маятника $T = ${t}\\text{ с}$. Чему равен период колебаний его кинетической энергии (в с)?`, a: rAns(t/2), h: '$T_E = \\frac{T}{2}$.', s: `$T_E = \\frac{${t}}{2} = ${rAns(t/2)}\\text{ с}$.`, d: 'ЕГЭ' }; }
-            ],
-            mkt: [
-                () => { const t1 = rnd(200, 350), p1 = rnd(100, 300); return { q: `При $V = \\text{const}$ давление газа при $T_1 = ${t1}\\text{ К}$ равно $p_1 = ${p1}\\text{ кПа}$. Каким станет давление при $T_2 = ${t1*2}\\text{ К}$?`, a: String(p1*2), h: '$p \\sim T$.', s: `$p_2 = 2p_1 = ${p1*2}\\text{ кПа}$.`, d: 'База' }; },
-                () => { const k = rnd(2, 4); return { q: `Абсолютную температуру идеального газа увеличили в ${k} раза. Во сколько раз увеличилась средняя кинетическая энергия его молекул?`, a: String(k), h: '$\\overline{E_k} = \\frac{3}{2}kT$.', s: `Энергия прямо пропорциональна $T$, значит увеличится в ${k} раза.`, d: 'База' }; }
-            ],
-            iso: [
-                () => { const p1 = rnd(2, 6)*100, v1 = rnd(2, 5), v2 = rnd(2, 5); return { q: `Газ изотермически перевели из $V_1 = ${v1}\\text{ л}$ ($p_1 = ${p1}\\text{ кПа}$) в $V_2 = ${v2}\\text{ л}$. Найдите $p_2$ (в кПа).`, a: rAns(p1*v1/v2), h: '$p_1V_1 = p_2V_2$.', s: `$p_2 = \\frac{${p1}\\cdot${v1}}{${v2}} = ${rAns(p1*v1/v2)}\\text{ кПа}$.`, d: 'ЕГЭ' }; },
-                () => { const p = rnd(2, 5)*100, v1 = rnd(1, 3), v2 = v1 + rnd(2, 4); return { q: `По графику процесса $p(V)$ при постоянном давлении $p = ${p}\\text{ кПа}$ найдите работу газа при расширении от $V_1 = ${v1}\\text{ л}$ до $V_2 = ${v2}\\text{ л}$ (в Дж). ${svgLineGraph('V, л', 'p, кПа', v1, p, v2, p, '#FBBF24')}`, a: String(p*(v2-v1)), h: '$A = p\\Delta V$. Учтите $1\\text{ кПа}\\cdot 1\\text{ л} = 1\\text{ Дж}$.', s: `$A = ${p}\\cdot(${v2}-${v1}) = ${p*(v2-v1)}\\text{ Дж}$.`, d: 'ЕГЭ' }; }
-            ],
-            hum: [
-                () => { const pn = rnd(2, 6)*10, p = rnd(1, pn/10-1)*10; return { q: `Давление пара $p = ${p}\\text{ кПа}$, давление насыщенного пара $p_{\\text{н}} = ${pn}\\text{ кПа}$. Найдите влажность (в %).`, a: rAns(p/pn*100), h: '$\\varphi = \\frac{p}{p_{\\text{н}}}\\cdot 100\\%$.', s: `$\\varphi = \\frac{${p}}{${pn}}\\cdot 100\\% = ${rAns(p/pn*100)}\\%$.`, d: 'База' }; },
-                () => ({ q: `Ловушка ФИПИ! Влажный воздух с относительной влажностью $60\\%$ изотермически сжали, уменьшив объём в 2 раза. Какой стала влажность воздуха (в %)?`, a: '100', h: 'Расчёт даёт $120\\%$, но влажность не может превышать $100\\%$ — лишний пар конденсируется!', s: 'Влажность стала ровно $100\\%$.', d: 'Профи' })
-            ],
-            cal: [
-                () => { const m = rnd(1, 5), dt = rnd(10, 40); return { q: `Сколько теплоты (в кДж) нужно, чтобы нагреть $m = ${m}\\text{ кг}$ воды ($c = 4200\\text{ Дж/(кг}\\cdot\\text{К)}$) на $\\Delta t = ${dt}^\\circ\\text{C}$?`, a: rAns(4.2*m*dt), h: '$Q = cm\\Delta t$.', s: `$Q = 4.2\\cdot${m}\\cdot${dt} = ${rAns(4.2*m*dt)}\\text{ кДж}$.`, d: 'База' }; }
-            ],
-            td: [
-                () => { const du = rnd(10, 60), a = rnd(10, 50); return { q: `Газ совершил работу $A = ${a}\\text{ кДж}$, внутренняя энергия выросла на $\\Delta U = ${du}\\text{ кДж}$. Найдите полученную теплоту $Q$ (в кДж).`, a: String(du+a), h: '$Q = \\Delta U + A$.', s: `$Q = ${du} + ${a} = ${du+a}\\text{ кДж}$.`, d: 'База' }; },
-                () => { const th = 500, tc = rnd(200, 400); return { q: `Температура нагревателя идеальной тепловой машины $T_{\\text{н}} = ${th}\\text{ К}$, холодильника $T_{\\text{х}} = ${tc}\\text{ К}$. Найдите КПД цикла Карно (в %).`, a: rAns((th-tc)/th*100), h: '$\\eta = \\frac{T_{\\text{н}}-T_{\\text{х}}}{T_{\\text{н}}}\\cdot 100\\%$.', s: `$\\eta = \\frac{${th}-${tc}}{${th}}\\cdot 100\\% = ${rAns((th-tc)/th*100)}\\%$.`, d: 'ЕГЭ' }; }
-            ],
-            el: [
-                () => { const u = rnd(20, 100), d = rnd(2, 5); return { q: `Напряжение между пластинами $U = ${u}\\text{ В}$, расстояние $d = ${d}\\text{ см}$. Найдите напряжённость поля (в В/м).`, a: rAns(u/(d/100)), h: '$E = \\frac{U}{d}$ (в метрах).', s: `$E = \\frac{${u}}{${d/100}} = ${rAns(u/(d/100))}\\text{ В/м}$.`, d: 'ЕГЭ' }; }
-            ],
-            cap: [
-                () => { const c = rnd(2, 10), u = rnd(10, 40); return { q: `Конденсатор $C = ${c}\\text{ мкФ}$ заряжен до $U = ${u}\\text{ В}$. Найдите заряд (в мкКл).`, a: String(c*u), h: '$q = CU$.', s: `$q = ${c}\\cdot${u} = ${c*u}\\text{ мкКл}$.`, d: 'База' }; }
-            ],
-            dc: [
-                () => { const e = rnd(6, 24), r = rnd(1, 3), R = rnd(3, 9); return { q: `ЭДС $\\mathcal{E} = ${e}\\text{ В}$, $r = ${r}\\text{ Ом}$, $R = ${R}\\text{ Ом}$. Найдите ток в цепи (в А).`, a: rAns(e/(R+r)), h: '$I = \\frac{\\mathcal{E}}{R+r}$.', s: `$I = \\frac{${e}}{${R}+${r}} = ${rAns(e/(R+r))}\\text{ А}$.`, d: 'ЕГЭ' }; }
-            ],
-            mag: [
-                () => { const b = rnd(2, 8), i = rnd(2, 5), l = rnd(1, 4); return { q: `Проводник $l = ${l}\\text{ м}$ с током $I = ${i}\\text{ А}$ перпендикулярен полю $B = ${b}\\text{ Тл}$. Найдите силу Ампера (в Н).`, a: String(b*i*l), h: '$F_A = BIl$.', s: `$F_A = ${b}\\cdot${i}\\cdot${l} = ${b*i*l}\\text{ Н}$.`, d: 'База' }; }
-            ],
-            emi: [
-                () => { const df = rnd(4, 20), dt = rnd(2, 5); return { q: `Магнитный поток изменился на $\\Delta\\Phi = ${df}\\text{ Вб}$ за $\\Delta t = ${dt}\\text{ с}$. Найдите модуль ЭДС индукции (в В).`, a: rAns(df/dt), h: '$|\\mathcal{E}_i| = |\\frac{\\Delta\\Phi}{\\Delta t}|$.', s: `$|\\mathcal{E}_i| = \\frac{${df}}{${dt}} = ${rAns(df/dt)}\\text{ В}$.`, d: 'ЕГЭ' }; }
-            ],
-            lc: [
-                () => { const l = rnd(2, 4); return { q: `Во сколько раз увеличится период колебаний контура, если индуктивность $L$ увеличить в ${l*l} раз?`, a: String(l), h: '$T = 2\\pi\\sqrt{LC}$.', s: `$T \\sim \\sqrt{L} \\Rightarrow$ в $\\sqrt{${l*l}} = ${l}$ раз.`, d: 'ЕГЭ' }; }
-            ],
-            opt: [
-                () => { const a = rnd(20, 70); return { q: `Угол падения луча на плоское зеркало равен $${a}^\\circ$. Чему равен угол между падающим и отражённым лучами (в градусах)?`, a: String(a*2), h: 'Угол отражения равен углу падения.', s: `$${a}^\\circ + ${a}^\\circ = ${a*2}^\\circ$.`, d: 'База' }; }
-            ],
-            lens: [
-                () => { const f = rnd(1, 5)*10; return { q: `Фокусное расстояние собирающей линзы $F = ${f}\\text{ см}$. Найдите оптическую силу (в дптр).`, a: rAns(100/f), h: '$D = \\frac{1}{F}$ (в метрах).', s: `$D = \\frac{1}{${f/100}} = ${rAns(100/f)}\\text{ дптр}$.`, d: 'База' }; }
-            ],
-            wave: [
-                () => { const k = rnd(1, 3), lam = rnd(4, 7)*100; return { q: `Длина волны $\\lambda = ${lam}\\text{ нм}$. Найдите разность хода для максимума порядка $k = ${k}$ (в нм).`, a: String(k*lam), h: '$\\Delta d = k\\lambda$.', s: `$\\Delta d = ${k}\\cdot${lam} = ${k*lam}\\text{ нм}$.`, d: 'База' }; }
-            ],
-            nuc: [
-                () => { const z = rnd(20, 90), a = z + rnd(20, 110); return { q: `Сколько нейтронов в ядре $^{${a}}_{${z}}X$?`, a: String(a-z), h: '$N = A - Z$.', s: `$N = ${a} - ${z} = ${a-z}$.`, d: 'База' }; }
-            ],
-            quant: [
-                () => { const e2 = rnd(5, 10), e1 = rnd(1, 4); return { q: `При переходе атома с уровня $E_2 = -${e1}\\text{ эВ}$ на уровень $E_1 = -${e2}\\text{ эВ}$ излучается фотон. Найдите его энергию (в эВ).`, a: String(e2-e1), h: '$E = E_{\\text{верх}} - E_{\\text{ниж}}$.', s: `$E = (-${e1}) - (-${e2}) = ${e2-e1}\\text{ эВ}$.`, d: 'ЕГЭ' }; }
-            ],
-            photo: [
-                () => { const e = rnd(5, 12), a = rnd(2, 4); return { q: `Энергия фотона $E = ${e}\\text{ эВ}$, работа выхода $A_{\\text{вых}} = ${a}\\text{ эВ}$. Найдите $E_{k\\max}$ фотоэлектронов (в эВ).`, a: String(e-a), h: '$E_{k\\max} = E - A_{\\text{вых}}$.', s: `$E_{k\\max} = ${e} - ${a} = ${e-a}\\text{ эВ}$.`, d: 'База' }; }
-            ],
-            exp: [
-                () => ({ q: `Между делениями $10$ и $20$ шкалы линейки находится $5$ промежутков. Погрешность равна половине цены деления. Чему равна погрешность?`, a: '1', h: 'Цена деления = $\\frac{20-10}{5} = 2$, половина = $1$.', s: 'Цена деления $2$, погрешность $1$.', d: 'База' })
-            ],
-            th18: [
-                () => ({ q: `Выберите номера верных утверждений (слитно, без пробелов): 1) При свободном падении ускорение тела постоянно. 2) Сила Архимеда зависит от плотности тела. 3) Внутренняя энергия идеального газа зависит от его температуры.`, a: '13', h: 'Сила Архимеда зависит от плотности ЖИДКОСТИ, а не тела.', s: 'Верны утверждения 1 и 3. Ответ: 13.', d: 'ЕГЭ' })
-            ]
-        };
+    function svgScale(minVal, stepMajor, divsPerMajor, pointerPos, unit) {
+        let ticks = '';
+        const totalDivs = divsPerMajor * 2;
+        const startX = 24, endX = 226, span = endX - startX;
+        for (let i = 0; i <= totalDivs; i++) {
+            const x = startX + (span * i) / totalDivs;
+            const isMajor = (i % divsPerMajor === 0);
+            ticks += `<line x1="${x}" y1="54" x2="${x}" y2="${isMajor ? 28 : 40}" stroke="#E3E3E3" stroke-width="${isMajor ? 1.8 : 1}"/>`;
+            if (isMajor) {
+                const val = minVal + (i / divsPerMajor) * stepMajor;
+                ticks += `<text x="${x - 6}" y="20" fill="#E3E3E3" font-size="10">${val}</text>`;
+            }
+        }
+        const px = startX + (span * pointerPos) / totalDivs;
+        return `<svg viewBox="0 0 250 76" class="w-full max-w-[270px] h-auto my-2 bg-[#131314] rounded-xl border border-[#2F3136]">
+            <line x1="18" y1="54" x2="232" y2="54" stroke="#9AA0A6" stroke-width="1.4"/>
+            ${ticks}
+            <polygon points="${px},55 ${px-5},67 ${px+5},67" fill="#FBBF24"/>
+            <text x="218" y="70" fill="#9AA0A6" font-size="10">${unit}</text>
+        </svg>`;
+    }
 
-        const pool = gens[lesson.cat] || gens.kin;
-        const g = pool[rnd(0, pool.length - 1)]();
+    // -------------------------------------------------------------------------
+    // ПРОТОТИПЫ ФИПИ ПО КАЖДОМУ ИЗ 26 НОМЕРОВ ЕГЭ (4–5 ПРОТОТИПОВ НА НОМЕР)
+    // -------------------------------------------------------------------------
+    const EGE_PROTOTYPES = {
+        1: [
+            { name: 'Скорость при равноускоренном движении', fn: () => {
+                const v0 = rnd(2, 12), a = rnd(1, 5), t = rnd(2, 8);
+                return { q: `Материальная точка движется прямолинейно с начальной скоростью $v_0 = ${v0}\\text{ м/с}$ и постоянным ускорением $a = ${a}\\text{ м/с}^2$. Чему равна скорость точки через $t = ${t}\\text{ с}$ (в м/с)?`, a: String(v0 + a * t), h: '$v_x = v_{0x} + a_x t$.', s: `$v = ${v0} + ${a}\\cdot${t} = ${v0 + a * t}\\text{ м/с}$.`, d: 'База' };
+            }},
+            { name: 'Путь по графику v(t) (трапеция)', fn: () => {
+                const v1 = rnd(2, 8) * 2, v2 = v1 + rnd(2, 6) * 2, t = rnd(2, 6);
+                const sVal = ((v1 + v2) / 2) * t;
+                return { q: `На рисунке показан график зависимости проекции скорости $v_x(t)$ тела от времени. Определите путь, пройденный телом за интервал от $0$ до $${t}\\text{ с}$ (в м). ${svgLineGraph('t, с', 'v, м/с', 0, v1, t, v2, '#34D399')}`, a: rAns(sVal), h: 'Путь равен площади трапеции под графиком $v_x(t)$.', s: `$S = \\frac{${v1}+${v2}}{2}\\cdot${t} = ${rAns(sVal)}\\text{ м}$.`, d: 'ЕГЭ' };
+            }},
+            { name: 'Ускорение по графику v(t) (торможение)', fn: () => {
+                const a = rnd(1, 5), t = rnd(2, 6), v2 = rnd(2, 6), v1 = v2 + a * t;
+                return { q: `По графику зависимости проекции скорости $v_x(t)$ определите модуль ускорения тела (в $\\text{м/с}^2$). ${svgLineGraph('t, с', 'v, м/с', 0, v1, t, v2, '#FBBF24', true)}`, a: String(a), h: '$|a_x| = \\frac{|v_2 - v_1|}{\\Delta t}$.', s: `$|a| = \\frac{${v1} - ${v2}}{${t}} = ${a}\\text{ м/с}^2$.`, d: 'ЕГЭ' };
+            }},
+            { name: 'Средняя путевая скорость на двух участках', fn: () => {
+                const t1 = rnd(2, 4), t2 = rnd(2, 6), totT = t1 + t2;
+                const vAvg = rnd(5, 14), totalS = vAvg * totT;
+                const s1 = rnd(Math.floor(totalS * 0.25), Math.floor(totalS * 0.65));
+                const s2 = totalS - s1;
+                return { q: `Велосипедист проехал первые $${s1}\\text{ м}$ за $${t1}\\text{ с}$, а оставшиеся $${s2}\\text{ м}$ — за $${t2}\\text{ с}$. Найдите среднюю путевую скорость на всём пути (в м/с).`, a: String(vAvg), h: 'Ловушка: нужно весь путь разделить на всё время, а не усреднять скорости!', s: `$v_{\\text{ср}} = \\frac{${s1}+${s2}}{${t1}+${t2}} = \\frac{${totalS}}{${totT}} = ${vAvg}\\text{ м/с}$.`, d: 'ЕГЭ' };
+            }},
+            { name: 'Центростремительное ускорение / Свободное падение', fn: () => {
+                if (rnd(0, 1) === 0) {
+                    const r = rnd(2, 6), k = rnd(2, 5), v = r * k;
+                    return { q: `Автомобиль движется по закруглению дороги радиусом $R = ${r}\\text{ м}$ с постоянной по модулю скоростью $v = ${v}\\text{ м/с}$. Найдите его центростремительное ускорение (в $\\text{м/с}^2$).`, a: String(v * v / r), h: '$a_{\\text{ц}} = \\frac{v^2}{R}$.', s: `$a_{\\text{ц}} = \\frac{${v}^2}{${r}} = ${v * v / r}\\text{ м/с}^2$.`, d: 'База' };
+                } else {
+                    const t = rnd(2, 6);
+                    return { q: `Камень свободно падает без начальной скорости с крыши башни в течение $t = ${t}\\text{ с}$. Определите высоту башни ($g = 10\\text{ м/с}^2$, в м).`, a: String(5 * t * t), h: '$h = \\frac{gt^2}{2}$.', s: `$h = \\frac{10\\cdot${t}^2}{2} = ${5 * t * t}\\text{ м}$.`, d: 'База' };
+                }
+            }}
+        ],
+        2: [
+            { name: '2-й закон Ньютона (перпендикулярные силы)', fn: () => {
+                const k = rnd(1, 4), f1 = 3 * k, f2 = 4 * k, f = 5 * k, m = pick([1, 2, 5]);
+                return { q: `На тело массой $m = ${m}\\text{ кг}$ действуют две взаимно перпендикулярные силы $F_1 = ${f1}\\text{ Н}$ и $F_2 = ${f2}\\text{ Н}$. Найдите модуль ускорения тела (в $\\text{м/с}^2$).`, a: rAns(f / m), h: 'Сначала найдите равнодействующую по теореме Пифагора $F = \\sqrt{F_1^2 + F_2^2}$.', s: `$F = \\sqrt{${f1}^2+${f2}^2} = ${f}\\text{ Н} \\Rightarrow a = \\frac{${f}}{${m}} = ${rAns(f / m)}\\text{ м/с}^2$.`, d: 'ЕГЭ' };
+            }},
+            { name: 'Закон Гука (удлинение в см)', fn: () => {
+                const k = rnd(2, 8) * 50, dxCm = rnd(2, 8);
+                return { q: `Пружину жёсткостью $k = ${k}\\text{ Н/м}$ растянули на $\\Delta x = ${dxCm}\\text{ см}$. Определите модуль возникшей силы упругости (в Н).`, a: rAns(k * dxCm / 100), h: 'Переведите сантиметры в метры: $1\\text{ см} = 0.01\\text{ м}$, затем $F = k\\Delta x$.', s: `$F = ${k}\\cdot${dxCm / 100} = ${rAns(k * dxCm / 100)}\\text{ Н}$.`, d: 'База' };
+            }},
+            { name: 'Трение покоя vs трение скольжения (ловушка)', fn: () => {
+                const m = rnd(3, 8), mu = 0.4, fMax = m * 10 * mu;
+                const isRest = rnd(0, 1) === 0;
+                const fPull = isRest ? rnd(3, Math.floor(fMax) - 2) : Math.floor(fMax) + rnd(4, 12);
+                const ans = isRest ? fPull : fMax;
+                return { q: `На покоящийся на горизонтальном столе брусок массой $m = ${m}\\text{ кг}$ ($\\mu = ${mu}$) начали действовать горизонтальной силой $F = ${fPull}\\text{ Н}$. Чему равна сила трения (в Н, $g = 10\\text{ м/с}^2$)?`, a: rAns(ans), h: `Сравните $F$ с максимальным трением покоя $\\mu mg = ${rAns(fMax)}\\text{ Н}$.`, s: isRest ? `$F = ${fPull}\\text{ Н} < \\mu mg = ${rAns(fMax)}\\text{ Н}$ — брусок покоится, поэтому $F_{\\text{тр}} = F = ${fPull}\\text{ Н}$.` : `$F = ${fPull}\\text{ Н} > \\mu mg = ${rAns(fMax)}\\text{ Н}$ — брусок скользит, $F_{\\text{тр}} = \\mu mg = ${rAns(fMax)}\\text{ Н}$.`, d: 'Профи' };
+            }},
+            { name: 'Закон всемирного тяготения', fn: () => {
+                const n = rnd(2, 4), f1 = rnd(2, 6) * n * n;
+                return { q: `Сила гравитационного притяжения между двумя шарами на расстоянии $R$ равна $${f1}\\text{ мН}$. Чему станет равна сила, если расстояние увеличить в $${n}$ раза (в мН)?`, a: String(f1 / (n * n)), h: '$F \\sim \\frac{1}{R^2}$.', s: `При увеличении расстояния в $${n}$ раза сила уменьшится в $${n}^2 = ${n*n}$ раз: $${f1} / ${n*n} = ${f1 / (n * n)}\\text{ мН}$.`, d: 'База' };
+            }},
+            { name: 'Вес тела в ускоренно движущемся лифте', fn: () => {
+                const m = rnd(2, 10) * 5, a = rnd(1, 4), up = rnd(0, 1) === 0;
+                const p = up ? m * (10 + a) : m * (10 - a);
+                return { q: `Груз массой $m = ${m}\\text{ кг}$ лежит на полу лифта, который движется с ускорением $a = ${a}\\text{ м/с}^2$, направленным ${up ? 'вертикально вверх' : 'вертикально вниз'}. Найдите вес груза (в Н, $g = 10\\text{ м/с}^2$).`, a: String(p), h: up ? 'При ускорении вверх $P = m(g + a)$.' : 'При ускорении вниз $P = m(g - a)$.', s: `$P = ${m}\\cdot(10 ${up ? '+' : '-'} ${a}) = ${p}\\text{ Н}$.`, d: 'ЕГЭ' };
+            }}
+        ],
+        3: [
+            { name: 'Абсолютно неупругий удар (ЗСИ)', fn: () => {
+                const m1 = rnd(2, 5), m2 = rnd(2, 5), u = rnd(2, 6);
+                const v1 = (u * (m1 + m2)) / m1;
+                if (!Number.isInteger(v1)) {
+                    const mm1 = 2, mm2 = 3, uu = rnd(2, 6);
+                    return { q: `Тележка массой $m_1 = ${mm1}\\text{ кг}$, движущаяся со скоростью $v_1 = ${uu * 5 / 2}\\text{ м/с}$, неупруго сцепляется с покоящейся тележкой массой $m_2 = ${mm2}\\text{ кг}$. Найдите их общую скорость (в м/с).`, a: String(uu), h: '$m_1 v_1 = (m_1 + m_2)u$.', s: `$u = \\frac{${mm1}\\cdot${uu*2.5}}{${mm1+mm2}} = ${uu}\\text{ м/с}$.`, d: 'ЕГЭ' };
+                }
+                return { q: `Тележка массой $m_1 = ${m1}\\text{ кг}$ со скоростью $v_1 = ${v1}\\text{ м/с}$ неупруго сцепляется с покоящейся тележкой $m_2 = ${m2}\\text{ кг}$. Определите скорость сцепившихся тележек (в м/с).`, a: String(u), h: '$m_1 v_1 = (m_1 + m_2)u$.', s: `$u = \\frac{${m1}\\cdot${v1}}{${m1}+${m2}} = ${u}\\text{ м/с}$.`, d: 'ЕГЭ' };
+            }},
+            { name: 'Импульс силы (второй закон в импульсной форме)', fn: () => {
+                const f = rnd(4, 15), t = rnd(2, 6), p0 = rnd(5, 20);
+                return { q: `На тело с начальным импульсом $p_0 = ${p0}\\text{ кг}\\cdot\\text{м/с}$ вдоль направления движения действует сила $F = ${f}\\text{ Н}$ в течение $t = ${t}\\text{ с}$. Найдите конечный импульс тела (в $\\text{кг}\\cdot\\text{м/с}$).`, a: String(p0 + f * t), h: '$p = p_0 + Ft$.', s: `$p = ${p0} + ${f}\\cdot${t} = ${p0 + f * t}\\text{ кг}\\cdot\\text{м/с}$.`, d: 'База' };
+            }},
+            { name: 'Работа силы под углом 60°', fn: () => {
+                const f = rnd(4, 16) * 2, s = rnd(3, 10);
+                return { q: `Санки тащат за верёвку с постоянной силой $F = ${f}\\text{ Н}$ под углом $60^\\circ$ к горизонту на расстояние $S = ${s}\\text{ м}$. Определите работу этой силы (в Дж).`, a: String(f * s * 0.5), h: '$A = FS\\cos 60^\\circ$, $\\cos 60^\\circ = 0.5$.', s: `$A = ${f}\\cdot${s}\\cdot 0.5 = ${f * s * 0.5}\\text{ Дж}$.`, d: 'ЕГЭ' };
+            }},
+            { name: 'Связь кинетической энергии и импульса', fn: () => {
+                const m = rnd(2, 5), p = m * rnd(2, 6) * 2;
+                const ek = (p * p) / (2 * m);
+                return { q: `Импульс тела массой $m = ${m}\\text{ кг}$ равен $p = ${p}\\text{ кг}\\cdot\\text{м/с}$. Найдите его кинетическую энергию (в Дж).`, a: String(ek), h: '$E_k = \\frac{p^2}{2m}$.', s: `$E_k = \\frac{${p}^2}{2\\cdot${m}} = ${ek}\\text{ Дж}$.`, d: 'ЕГЭ' };
+            }},
+            { name: 'Закон сохранения энергии (пружина / высота)', fn: () => {
+                const k = rnd(2, 8) * 100, xCm = rnd(2, 5) * 2;
+                const x = xCm / 100;
+                return { q: `Пружину жёсткостью $k = ${k}\\text{ Н/м}$ сжали на $\\Delta x = ${xCm}\\text{ см}$. Найдите потенциальную энергию сжатой пружины (в Дж).`, a: rAns(k * x * x / 2), h: 'Переведите $\\Delta x$ в метры: $E_p = \\frac{k\\Delta x^2}{2}$.', s: `$E_p = \\frac{${k}\\cdot(${x})^2}{2} = ${rAns(k * x * x / 2)}\\text{ Дж}$.`, d: 'База' };
+            }}
+        ],
+        4: [
+            { name: 'Правило моментов для невесомого рычага', fn: () => {
+                const l1 = rnd(2, 6), l2 = rnd(2, 5), f2 = rnd(2, 8) * 5;
+                const f1 = (f2 * l2) / l1;
+                if (!Number.isInteger(f1)) {
+                    const a1 = 2, a2 = 5, ff1 = rnd(3, 9) * 5;
+                    return { q: `К правому плечу невесомого рычага длиной $l_1 = ${a1}\\text{ м}$ подвешен груз весом $F_1 = ${ff1}\\text{ Н}$. Какую силу $F_2$ нужно приложить к левому плечу длиной $l_2 = ${a2}\\text{ м}$ для равновесия (в Н)?`, a: rAns(ff1 * a1 / a2), h: '$F_1 l_1 = F_2 l_2$.', s: `$F_2 = \\frac{${ff1}\\cdot${a1}}{${a2}} = ${rAns(ff1 * a1 / a2)}\\text{ Н}$.`, d: 'База' };
+                }
+                return { q: `На плече $l_1 = ${l1}\\text{ м}$ рычага действует сила $F_1 = ${f1}\\text{ Н}$. Какая сила $F_2$ уравновесит рычаг на плече $l_2 = ${l2}\\text{ м}$ (в Н)?`, a: String(f2), h: '$F_1 l_1 = F_2 l_2$.', s: `$F_2 = \\frac{${f1}\\cdot${l1}}{${l2}} = ${f2}\\text{ Н}$.`, d: 'База' };
+            }},
+            { name: 'Гидростатическое давление в жидкости', fn: () => {
+                const h = rnd(2, 15);
+                return { q: `Определите гидростатическое давление воды ($\\rho = 1000\\text{ кг/м}^3$) на глубине $h = ${h}\\text{ м}$ (в кПа, $g = 10\\text{ м/с}^2$).`, a: String(h * 10), h: '$p = \\rho g h$.', s: `$p = 1000\\cdot 10\\cdot ${h} = ${h * 10000}\\text{ Па} = ${h * 10}\\text{ кПа}$.`, d: 'База' };
+            }},
+            { name: 'Сила Архимеда (плавающее тело — ловушка)', fn: () => {
+                const m = rnd(2, 12);
+                return { q: `Деревянный брусок массой $m = ${m}\\text{ кг}$ плавает на поверхности керосина, частично погрузившись в него. Чему равна действующая на брусок сила Архимеда (в Н, $g = 10\\text{ м/с}^2$)?`, a: String(m * 10), h: 'Если тело плавает, плотность жидкости не нужна: $F_A = mg$!', s: `Из условия равновесия $F_A = mg = ${m}\\cdot 10 = ${m * 10}\\text{ Н}$.`, d: 'ЕГЭ' };
+            }},
+            { name: 'Маятник: период и период колебаний энергии', fn: () => {
+                if (rnd(0, 1) === 0) {
+                    const k = rnd(2, 4);
+                    return { q: `Длину нити математического маятника увеличили в $${k * k}$ раз. Во сколько раз увеличился период его малых колебаний?`, a: String(k), h: '$T = 2\\pi\\sqrt{\\frac{l}{g}}$.', s: `$T \\sim \\sqrt{l} \\Rightarrow$ увеличится в $\\sqrt{${k*k}} = ${k}$ раз.`, d: 'ЕГЭ' };
+                } else {
+                    const t = rnd(2, 9);
+                    return { q: `Период колебаний координаты пружинного маятника равен $T = ${t}\\text{ с}$. Чему равен период колебаний его кинетической энергии (в с)?`, a: rAns(t / 2), h: 'Энергия колеблется в 2 раза быстрее координаты: $T_E = T / 2$.', s: `$T_E = \\frac{${t}}{2} = ${rAns(t / 2)}\\text{ с}$.`, d: 'ЕГЭ' };
+                }
+            }},
+            { name: 'Механические волны (длина волны)', fn: () => {
+                const f = rnd(2, 5), lam = rnd(2, 8), v = f * lam;
+                return { q: `Звуковая волна распространяется со скоростью $v = ${v}\\text{ м/с}$ и имеет частоту $\\nu = ${f}\\text{ Гц}$. Найдите длину волны (в м).`, a: String(lam), h: '$\\lambda = \\frac{v}{\\nu}$.', s: `$\\lambda = \\frac{${v}}{${f}} = ${lam}\\text{ м}$.`, d: 'База' };
+            }}
+        ],
+        5: [
+            { name: 'Анализ таблицы равноускоренного движения', fn: () => ({
+                q: `Тело движется вдоль оси $OX$ с постоянным ускорением. Координата $x(t)$ задана уравнением $x = 4 + 6t - 2t^2$. Выберите ВСЕ верные утверждения (введите цифры слитно):<br>1) Начальная скорость тела равна $6\\text{ м/с}$.<br>2) Модуль ускорения равен $2\\text{ м/с}^2$.<br>3) Через $1.5\\text{ с}$ тело остановится и развернётся.<br>4) Начальная координата равна $6\\text{ м}$.<br>5) Скорость тела через $1\\text{ с}$ равна $2\\text{ м/с}$.`,
+                a: '135', unordered: true, h: 'Сравните с $x = x_0 + v_0 t + \\frac{at^2}{2}$: здесь $x_0 = 4$, $v_0 = 6$, $a = -4\\text{ м/с}^2$!', s: 'Из уравнения $v_0 = 6$ (1 верно), $a = -4$ (2 неверно), $v(t) = 6 - 4t = 0$ при $t = 1.5\\text{ с}$ (3 верно), $x_0 = 4$ (4 неверно), $v(1) = 2$ (5 верно). Ответ: 135.', d: 'ЕГЭ'
+            })},
+            { name: 'Анализ гармонических колебаний маятника', fn: () => ({
+                q: `Координата груза на пружине меняется по закону $x(t) = 0.05\\cos(4\\pi t)$ (СИ). Выберите ВСЕ верные утверждения:<br>1) Амплитуда колебаний равна $5\\text{ см}$.<br>2) Период колебаний равен $0.5\\text{ с}$.<br>3) В момент $t = 0$ кинетическая энергия груза максимальна.<br>4) За $1$ период груз проходит путь $20\\text{ см}$.<br>5) Частота колебаний равна $4\\text{ Гц}$.`,
+                a: '124', unordered: true, h: '$A = 0.05\\text{ м} = 5\\text{ см}$, $\\omega = 4\\pi = \\frac{2\\pi}{T} \\Rightarrow T = 0.5\\text{ с}$.', s: '1) $A = 5\\text{ см}$ (верно). 2) $T = 0.5\\text{ с}$ (верно). 3) При $t=0$ $x=A$, значит $v=0, E_k=0$ (неверно). 4) Путь за период $4A = 20\\text{ см}$ (верно). 5) $\\nu = 1/T = 2\\text{ Гц}$ (неверно). Ответ: 124.', d: 'ЕГЭ'
+            })},
+            { name: 'Бросок камня вертикально вверх (энергия)', fn: () => ({
+                q: `Камень массой $0.5\\text{ кг}$ бросили вертикально вверх со скоростью $20\\text{ м/с}$ (сопротивлением воздуха пренебречь, $g = 10\\text{ м/с}^2$). Выберите ВСЕ верные утверждения:<br>1) Максимальная высота подъёма равна $20\\text{ м}$.<br>2) В верхней точке ускорение камня равно нулю.<br>3) Через $1\\text{ с}$ скорость камня равна $10\\text{ м/с}$.<br>4) Полная механическая энергия камня равна $100\\text{ Дж}$.<br>5) Общее время полёта до возвращения равно $2\\text{ с}$.`,
+                a: '134', unordered: true, h: 'Ускорение $g$ всегда направлено вниз; время полёта $t_{\\text{пол}} = 2v_0/g = 4\\text{ с}$.', s: '1) $H = v_0^2/(2g) = 20\\text{ м}$ (верно). 2) $a = g = 10$ (неверно). 3) $v(1) = 20 - 10 = 10$ (верно). 4) $E = 0.5\\cdot 400/2 = 100\\text{ Дж}$ (верно). 5) $t = 4\\text{ с}$ (неверно). Ответ: 134.', d: 'ЕГЭ'
+            })},
+            { name: 'Плавание тел в двух жидкостях', fn: () => ({
+                q: `Сплошной брусок плавает сначала в пресной воде ($\\rho_1 = 1000\\text{ кг/м}^3$), а затем его переносят в солёную воду ($\\rho_2 = 1200\\text{ кг/м}^3$). Выберите ВСЕ верные утверждения:<br>1) Сила Архимеда в солёной воде больше, чем в пресной.<br>2) Сила Архимеда в обеих жидкостях одинакова.<br>3) Глубина погружения бруска в солёной воде меньше.<br>4) Плотность бруска больше $1200\\text{ кг/м}^3$.<br>5) Объём вытесненной жидкости уменьшился.`,
+                a: '235', unordered: true, h: 'В обоих случаях брусок плавает $\\Rightarrow F_A = mg = \\text{const}$.', s: 'Так как $F_A = mg = \\rho_{\\text{ж}} g V_{\\text{погр}}$, при росте $\\rho_{\\text{ж}}$ сила Архимеда не меняется (2), а $V_{\\text{погр}}$ и глубина уменьшаются (3, 5). Ответ: 235.', d: 'Профи'
+            })}
+        ],
+        6: [
+            { name: 'Переход спутника на более высокую орбиту', fn: () => ({
+                q: `Спутник перевели с низкой круговой орбиты на более высокую круговую орбиту. Как изменились: А) линейная скорость спутника; Б) период его обращения? (1 — увеличилась, 2 — уменьшилась, 3 — не изменилась; введите 2 цифры слитно)`,
+                a: '21', exactStr: true, h: '$v = \\sqrt{\\frac{GM}{R}}$, $T = 2\\pi\\sqrt{\\frac{R^3}{GM}}$.', s: 'При росте $R$ скорость $v$ уменьшается (2), а период $T$ увеличивается (1). Ответ: 21.', d: 'ЕГЭ'
+            })},
+            { name: 'Пружинный маятник: увеличили массу груза', fn: () => ({
+                q: `Массу груза пружинного маятника увеличили в 2 раза, не меняя жёсткость пружины. Как изменились: А) период колебаний; Б) частота колебаний? (1 — увеличилась, 2 — уменьшилась, 3 — не изменилась)`,
+                a: '12', exactStr: true, h: '$T = 2\\pi\\sqrt{\\frac{m}{k}}$, $\\nu = \\frac{1}{T}$.', s: 'Период увеличился (1), частота уменьшилась (2). Ответ: 12.', d: 'ЕГЭ'
+            })},
+            { name: 'Брусок на наклонной плоскости: увеличили угол', fn: () => ({
+                q: `Брусок скользит вниз по шероховатой наклонной плоскости. Угол наклона $\\alpha$ увеличили (скольжение сохранилось). Как изменились: А) сила реакции опоры $N$; Б) сила трения скольжения $F_{\\text{тр}}$? (1 — увеличилась, 2 — уменьшилась, 3 — не изменилась)`,
+                a: '22', exactStr: true, h: '$N = mg\\cos\\alpha$, $F_{\\text{тр}} = \\mu N = \\mu mg\\cos\\alpha$.', s: 'При росте угла $\\cos\\alpha$ уменьшается, значит и $N$, и $F_{\\text{тр}}$ уменьшатся (22).', d: 'ЕГЭ'
+            })},
+            { name: 'Движение маятника к положению равновесия', fn: () => ({
+                q: `Математический маятник движется из крайнего положения к положению равновесия. Как при этом меняются: А) модуль скорости груза; Б) его потенциальная энергия? (1 — увеличилась, 2 — уменьшилась, 3 — не изменилась)`,
+                a: '12', exactStr: true, h: 'Внизу высота минимальна, скорость максимальна.', s: 'Скорость растёт (1), потенциальная энергия убывает (2). Ответ: 12.', d: 'База'
+            })}
+        ],
+        7: [
+            { name: 'Средняя энергия молекул и температура', fn: () => {
+                const k = rnd(2, 5);
+                return { q: `Абсолютную температуру идеального газа увеличили в $${k}$ раза. Во сколько раз увеличилась средняя кинетическая энергия поступательного движения его молекул?`, a: String(k), h: '$\\overline{E_k} = \\frac{3}{2}kT$.', s: `Так как $\\overline{E_k} \\sim T$, она увеличится в $${k}$ раза.`, d: 'База' };
+            }},
+            { name: 'Основное уравнение МКТ (p = nkT)', fn: () => {
+                const kn = rnd(2, 4), kt = rnd(2, 3), p1 = rnd(2, 5) * 10;
+                return { q: `Концентрацию молекул идеального газа увеличили в $${kn}$ раза, а абсолютную температуру — в $${kt}$ раза. Давление было $${p1}\\text{ кПа}$. Каким оно стало (в кПа)?`, a: String(p1 * kn * kt), h: '$p = nkT$.', s: `$p_2 = ${p1}\\cdot${kn}\\cdot${kt} = ${p1 * kn * kt}\\text{ кПа}$.`, d: 'ЕГЭ' };
+            }},
+            { name: 'Изотермический процесс (Бойль-Мариотт)', fn: () => {
+                const v1 = rnd(2, 6), p2 = rnd(2, 5) * 50, v2 = rnd(2, 6);
+                const p1 = p2 * v2 / v1;
+                if (!Number.isInteger(p1)) {
+                    const vv1 = 4, vv2 = 2, pp1 = rnd(2, 6) * 50;
+                    return { q: `При постоянной температуре объём газа уменьшили с $V_1 = ${vv1}\\text{ л}$ до $V_2 = ${vv2}\\text{ л}$. Начальное давление $p_1 = ${pp1}\\text{ кПа}$. Найдите $p_2$ (в кПа).`, a: String(pp1 * 2), h: '$p_1V_1 = p_2V_2$.', s: `$p_2 = \\frac{${pp1}\\cdot${vv1}}{${vv2}} = ${pp1 * 2}\\text{ кПа}$.`, d: 'ЕГЭ' };
+                }
+                return { q: `Идеальный газ изотермически перевели из состояния $(p_1 = ${p1}\\text{ кПа}, V_1 = ${v1}\\text{ л})$ в объём $V_2 = ${v2}\\text{ л}$. Найдите давление $p_2$ (в кПа).`, a: String(p2), h: '$p_1V_1 = p_2V_2$.', s: `$p_2 = \\frac{${p1}\\cdot${v1}}{${v2}} = ${p2}\\text{ кПа}$.`, d: 'ЕГЭ' };
+            }},
+            { name: 'Изохорный / изобарный процесс (перевод в Кельвины)', fn: () => {
+                const p1 = rnd(100, 200), t1C = 27, t2C = 327;
+                return { q: `В закрытом баллоне ($V = \\text{const}$) давление газа при температуре $t_1 = ${t1C}^\\circ\\text{C}$ равно $p_1 = ${p1}\\text{ кПа}$. Каким станет давление при нагревании до $t_2 = ${t2C}^\\circ\\text{C}$ (в кПа)?`, a: String(p1 * 2), h: 'Ловушка! Переведите в Кельвины: $T_1 = 300\\text{ К}$, $T_2 = 600\\text{ К}$.', s: `$\\frac{p_2}{p_1} = \\frac{600}{300} = 2 \\Rightarrow p_2 = ${p1 * 2}\\text{ кПа}$.`, d: 'ЕГЭ' };
+            }},
+            { name: 'Уравнение Менделеева-Клапейрона (концентрация / моли)', fn: () => {
+                const k = rnd(2, 4), p1 = rnd(1, 3) * 100;
+                return { q: `Из баллона выпустили половину газа, а абсолютную температуру оставшегося газа увеличили в $${k}$ раза. Исходное давление было $${p1}\\text{ кПа}$. Найдите конечное давление (в кПа).`, a: rAns(p1 * 0.5 * k), h: '$p = \\frac{\\nu RT}{V}$: $\\nu$ уменьшилось в 2 раза, $T$ выросло в ' + k + ' раз.', s: `$p_2 = ${p1}\\cdot 0.5\\cdot${k} = ${rAns(p1 * 0.5 * k)}\\text{ кПа}$.`, d: 'Профи' };
+            }}
+        ],
+        8: [
+            { name: 'Первый закон термодинамики', fn: () => {
+                const du = rnd(15, 70), a = rnd(10, 50);
+                return { q: `Идеальный газ получил количество теплоты $Q = ${du + a}\\text{ кДж}$ и совершил работу $A = ${a}\\text{ кДж}$. На сколько увеличилась его внутренняя энергия (в кДж)?`, a: String(du), h: '$Q = \\Delta U + A \\Rightarrow \\Delta U = Q - A$.', s: `$\\Delta U = ${du + a} - ${a} = ${du}\\text{ кДж}$.`, d: 'База' };
+            }},
+            { name: 'Работа газа по графику p(V)', fn: () => {
+                const p = rnd(2, 5) * 100, v1 = rnd(1, 3), v2 = v1 + rnd(2, 5);
+                return { q: `По графику изобарного расширения $p(V)$ найдите работу, совершённую газом (в Дж). ${svgLineGraph('V, л', 'p, кПа', v1, p, v2, p, '#FBBF24')}`, a: String(p * (v2 - v1)), h: '$A = p(V_2 - V_1)$. Помни: $1\\text{ кПа}\\cdot 1\\text{ л} = 1\\text{ Дж}$.', s: `$A = ${p}\\cdot(${v2} - ${v1}) = ${p * (v2 - v1)}\\text{ Дж}$.`, d: 'ЕГЭ' };
+            }},
+            { name: 'КПД идеальной тепловой машины (цикл Карно)', fn: () => {
+                const th = pick([400, 500, 800, 1000]), eff = pick([20, 25, 30, 40, 50, 60]);
+                const tc = th * (100 - eff) / 100;
+                return { q: `Температура нагревателя идеальной тепловой машины Карно равна $T_{\\text{н}} = ${th}\\text{ К}$, а холодильника — $T_{\\text{х}} = ${tc}\\text{ К}$. Определите КПД машины (в %).`, a: String(eff), h: '$\\eta = \\frac{T_{\\text{н}} - T_{\\text{х}}}{T_{\\text{н}}}\\cdot 100\\%$.', s: `$\\eta = \\frac{${th}-${tc}}{${th}}\\cdot 100\\% = ${eff}\\%$.`, d: 'ЕГЭ' };
+            }},
+            { name: 'КПД теплового двигателя через Qн и Qх', fn: () => {
+                const qn = pick([100, 200, 400, 500]), eff = pick([20, 25, 30, 40]);
+                const qx = qn * (100 - eff) / 100;
+                return { q: `За цикл тепловой двигатель получает от нагревателя $Q_{\\text{н}} = ${qn}\\text{ кДж}$ и отдаёт холодильнику $|Q_{\\text{х}}| = ${qx}\\text{ кДж}$. Найдите КПД двигателя (в %).`, a: String(eff), h: '$\\eta = \\frac{Q_{\\text{н}} - |Q_{\\text{х}}|}{Q_{\\text{н}}}\\cdot 100\\%$.', s: `$\\eta = \\frac{${qn}-${qx}}{${qn}}\\cdot 100\\% = ${eff}\\%$.`, d: 'База' };
+            }},
+            { name: 'Тепловой баланс (нагревание / плавление)', fn: () => {
+                const m = rnd(1, 4), dt = rnd(10, 30);
+                return { q: `Какое количество теплоты (в кДж) необходимо для нагревания $m = ${m}\\text{ кг}$ воды ($c = 4200\\text{ Дж/(кг}\\cdot\\text{К)}$) на $\\Delta t = ${dt}^\\circ\\text{C}$?`, a: rAns(4.2 * m * dt), h: '$Q = cm\\Delta t$.', s: `$Q = 4.2\\cdot${m}\\cdot${dt} = ${rAns(4.2 * m * dt)}\\text{ кДж}$.`, d: 'База' };
+            }}
+        ],
+        9: [
+            { name: 'Влажность воздуха при сжатии (ловушка 100%)', fn: () => ({
+                q: `Влажный воздух с относительной влажностью $60\\%$ при постоянной температуре сжали в цилиндре, уменьшив объём в 2 раза. Выберите ВСЕ верные утверждения:<br>1) Влажность воздуха стала равна $120\\%$.<br>2) Влажность воздуха стала равна $100\\%$.<br>3) Часть водяного пара сконденсировалась в воду.<br>4) Давление насыщенного пара выросло в 2 раза.<br>5) Масса водяного пара в цилиндре уменьшилась.`,
+                a: '235', unordered: true, h: 'Влажность не бывает выше $100\\%$, а $p_{\\text{н}}$ зависит только от температуры.', s: 'При сжатии пар достиг насыщения ($\\varphi = 100\\%$), лишняя часть сконденсировалась, масса пара упала. Ответ: 235.', d: 'Профи'
+            })},
+            { name: 'Анализ графика плавления кристаллического тела', fn: () => ({
+                q: `Нагреватель постоянной мощности нагревает лёд массой $1\\text{ кг}$ от $-10^\\circ\\text{C}$ до $+20^\\circ\\text{C}$ ($c_{\\text{льда}} = 2100$, $c_{\\text{воды}} = 4200$, $\\lambda = 330\\text{ кДж/кг}$). Выберите ВСЕ верные утверждения:<br>1) Во время плавления температура смеси льда и воды постоянна.<br>2) Во время плавления внутренняя энергия вещества не меняется.<br>3) На нагревание воды на $1^\\circ\\text{C}$ требуется вдвое больше теплоты, чем льда.<br>4) При $0^\\circ\\text{C}$ весь лёд мгновенно превращается в воду.<br>5) На плавление льда пошло $330\\text{ кДж}$ теплоты.`,
+                a: '135', unordered: true, h: 'При плавлении температура постоянна, но внутренняя энергия РАСТЁТ за счёт разрыва кристаллической решётки.', s: 'Верны утверждения 1, 3 ($4200/2100 = 2$) и 5 ($Q = \\lambda m = 330\\text{ кДж}$). Ответ: 135.', d: 'ЕГЭ'
+            })},
+            { name: 'Анализ процессов одноатомного идеального газа', fn: () => ({
+                q: `Одноатомный идеальный газ постоянной массы сначала изохорно нагрели, а затем изобарно расширили. Выберите ВСЕ верные утверждения:<br>1) При изохорном нагревании газ совершает положительную работу.<br>2) При изохорном нагревании вся полученная теплота идёт на рост внутренней энергии.<br>3) При изобарном расширении температура газа растёт.<br>4) При изобарном расширении газ отдаёт теплоту.<br>5) На обоих участках внутренняя энергия газа увеличивалась.`,
+                a: '235', unordered: true, h: 'При $V = \\text{const}$ работа $A = 0$; при $p = \\text{const}$ расширение означает рост $T$.', s: 'Верны 2 ($A=0 \\Rightarrow Q=\\Delta U$), 3 ($V\\uparrow \\Rightarrow T\\uparrow$) и 5 ($T\\uparrow$ на обоих участках). Ответ: 235.', d: 'ЕГЭ'
+            })},
+            { name: 'Расчёт относительной влажности', fn: () => {
+                const pn = rnd(2, 5) * 10, phi = pick([20, 40, 50, 60, 80]), p = pn * phi / 100;
+                return { q: `Парциальное давление водяного пара в комнате равно $p = ${p}\\text{ кПа}$, а давление насыщенного пара при этой температуре $p_{\\text{н}} = ${pn}\\text{ кПа}$. Найдите относительную влажность воздуха (в %).`, a: String(phi), h: '$\\varphi = \\frac{p}{p_{\\text{н}}}\\cdot 100\\%$.', s: `$\\varphi = \\frac{${p}}{${pn}}\\cdot 100\\% = ${phi}\\%$.`, d: 'База' };
+            }}
+        ],
+        10: [
+            { name: 'Изобарное нагревание газа (плотность и U)', fn: () => ({
+                q: `Идеальный одноатомный газ постоянной массы изобарно нагрели. Как изменились: А) плотность газа; Б) его внутренняя энергия? (1 — увеличилась, 2 — уменьшилась, 3 — не изменилась)`,
+                a: '21', exactStr: true, h: 'При изобарном нагревании $V$ растёт $\\Rightarrow \\rho = m/V$ падает, а $U \\sim T$ растёт.', s: 'Плотность уменьшилась (2), внутренняя энергия увеличилась (1). Ответ: 21.', d: 'ЕГЭ'
+            })},
+            { name: 'Изотермическое сжатие ненасыщенного пара', fn: () => ({
+                q: `Влажный воздух с влажностью $30\\%$ изотермически сжали, уменьшив объём в 2 раза. Как изменились: А) давление насыщенного пара; Б) относительная влажность воздуха? (1 — увеличилась, 2 — уменьшилась, 3 — не изменилась)`,
+                a: '31', exactStr: true, h: '$p_{\\text{н}}$ зависит только от температуры ($T = \\text{const}$), а $p$ выросло до $60\\%$.', s: '$p_{\\text{н}}$ не изменилось (3), влажность выросла до $60\\%$ (1). Ответ: 31.', d: 'ЕГЭ'
+            })},
+            { name: 'Адиабатное расширение газа', fn: () => ({
+                q: `Идеальный газ в теплоизолированном цилиндре (адиабатно) расширился, толкая поршень. Как изменились: А) внутренняя энергия газа; Б) давление газа? (1 — увеличилась, 2 — уменьшилась, 3 — не изменилась)`,
+                a: '22', exactStr: true, h: '$Q = 0 \\Rightarrow \\Delta U = -A < 0$, значит $T$ падает и $V$ растёт.', s: 'Внутренняя энергия уменьшилась (2), давление также уменьшилось (2). Ответ: 22.', d: 'ЕГЭ'
+            })},
+            { name: 'Изохорное охлаждение газа в баллоне', fn: () => ({
+                q: `В герметичном жёстком баллоне газ охладили. Как изменились: А) концентрация молекул; Б) давление газа? (1 — увеличилась, 2 — уменьшилась, 3 — не изменилась)`,
+                a: '32', exactStr: true, h: '$n = N/V = \\text{const}$, $p = nkT$.', s: 'Концентрация не изменилась (3), давление уменьшилось (2). Ответ: 32.', d: 'База'
+            })}
+        ],
+        11: [
+            { name: 'Закон Кулона (изменение расстояния)', fn: () => {
+                const k = rnd(2, 4), f1 = rnd(2, 5) * k * k;
+                return { q: `Два точечных заряда на расстоянии $r$ взаимодействуют с силой $F_1 = ${f1}\\text{ мН}$. Чему станет равна сила взаимодействия, если расстояние увеличить в $${k}$ раза (в мН)?`, a: String(f1 / (k * k)), h: '$F \\sim \\frac{1}{r^2}$.', s: `$F_2 = \\frac{${f1}}{${k}^2} = ${f1 / (k * k)}\\text{ мН}$.`, d: 'База' };
+            }},
+            { name: 'Напряжённость однородного поля (см → м)', fn: () => {
+                const dCm = rnd(2, 5), e = rnd(4, 15) * 100, u = e * dCm / 100;
+                return { q: `Разность потенциалов между пластинами плоского конденсатора равна $U = ${u}\\text{ В}$, расстояние между ними $d = ${dCm}\\text{ см}$. Найдите напряжённость поля внутри (в В/м).`, a: String(e), h: '$E = \\frac{U}{d}$, переведите $d$ в метры!', s: `$E = \\frac{${u}}{${dCm / 100}} = ${e}\\text{ В/м}$.`, d: 'ЕГЭ' };
+            }},
+            { name: 'Заряд и энергия конденсатора', fn: () => {
+                const c = rnd(2, 10) * 2, u = rnd(5, 20);
+                return { q: `Конденсатор ёмкостью $C = ${c}\\text{ мкФ}$ заряжен до напряжения $U = ${u}\\text{ В}$. Найдите энергию электрического поля конденсатора (в мкДж).`, a: String(c * u * u / 2), h: '$W = \\frac{CU^2}{2}$.', s: `$W = \\frac{${c}\\cdot${u}^2}{2} = ${c * u * u / 2}\\text{ мкДж}$.`, d: 'ЕГЭ' };
+            }},
+            { name: 'Плоский конденсатор: изменение S, d, ε', fn: () => {
+                const eps = rnd(2, 5), c0 = rnd(2, 8);
+                return { q: `Между пластинами воздушного конденсатора ёмкостью $C_0 = ${c0}\\text{ пФ}$ вставили диэлектрик с $\\varepsilon = ${eps}$, а расстояние между пластинами уменьшили в 2 раза. Какой стала ёмкость (в пФ)?`, a: String(c0 * eps * 2), h: '$C = \\frac{\\varepsilon\\varepsilon_0 S}{d}$.', s: `$C = ${c0}\\cdot${eps}\\cdot 2 = ${c0 * eps * 2}\\text{ пФ}$.`, d: 'ЕГЭ' };
+            }},
+            { name: 'Работа электрического поля A = qU', fn: () => {
+                const q = rnd(2, 8), u = rnd(10, 40);
+                return { q: `Точечный заряд $q = ${q}\\text{ мКл}$ переместился между точками поля с разностью потенциалов $U = ${u}\\text{ В}$. Найдите работу электрического поля (в мДж).`, a: String(q * u), h: '$A = qU$.', s: `$A = ${q}\\cdot${u} = ${q * u}\\text{ мДж}$.`, d: 'База' };
+            }}
+        ],
+        12: [
+            { name: 'Закон Ома для полной цепи', fn: () => {
+                const r = rnd(1, 3), R = rnd(3, 9), i = rnd(2, 5), emf = i * (R + r);
+                return { q: `Источник тока с ЭДС $\\mathcal{E} = ${emf}\\text{ В}$ и внутренним сопротивлением $r = ${r}\\text{ Ом}$ замкнут на резистор $R = ${R}\\text{ Ом}$. Найдите силу тока в цепи (в А).`, a: String(i), h: '$I = \\frac{\\mathcal{E}}{R+r}$.', s: `$I = \\frac{${emf}}{${R}+${r}} = ${i}\\text{ А}$.`, d: 'ЕГЭ' };
+            }},
+            { name: 'Параллельное соединение резисторов', fn: () => {
+                const pairs = [[6, 3, 2], [12, 4, 3], [6, 6, 3], [10, 10, 5], [12, 6, 4], [20, 5, 4]];
+                const [r1, r2, req] = pick(pairs);
+                return { q: `Два резистора сопротивлением $R_1 = ${r1}\\text{ Ом}$ и $R_2 = ${r2}\\text{ Ом}$ соединены параллельно. Найдите их общее сопротивление (в Ом).`, a: String(req), h: '$R = \\frac{R_1 R_2}{R_1 + R_2}$.', s: `$R = \\frac{${r1}\\cdot${r2}}{${r1}+${r2}} = ${req}\\text{ Ом}$.`, d: 'База' };
+            }},
+            { name: 'Закон Джоуля-Ленца / Мощность тока', fn: () => {
+                const i = rnd(2, 5), r = rnd(2, 8), t = rnd(5, 15);
+                return { q: `По резистору $R = ${r}\\text{ Ом}$ течёт постоянный ток $I = ${i}\\text{ А}$. Какое количество теплоты выделится за $t = ${t}\\text{ с}$ (в Дж)?`, a: String(i * i * r * t), h: '$Q = I^2 R t$.', s: `$Q = ${i}^2\\cdot${r}\\cdot${t} = ${i * i * r * t}\\text{ Дж}$.`, d: 'База' };
+            }},
+            { name: 'Сила Ампера под углом 30° / 90°', fn: () => {
+                const b = rnd(2, 8), i = rnd(2, 6), l = rnd(1, 4), ang30 = rnd(0, 1) === 1;
+                const ans = ang30 ? b * i * l * 0.5 : b * i * l;
+                return { q: `Прямой проводник длиной $l = ${l}\\text{ м}$ с током $I = ${i}\\text{ А}$ расположен в однородном магнитном поле $B = ${b}\\text{ Тл}$ под углом $${ang30 ? 30 : 90}^\\circ$ к линиям индукции. Найдите силу Ампера (в Н).`, a: rAns(ans), h: '$F_A = BIl\\sin\\alpha$.', s: `$F_A = ${b}\\cdot${i}\\cdot${l}\\cdot${ang30 ? '0.5' : '1'} = ${rAns(ans)}\\text{ Н}$.`, d: 'ЕГЭ' };
+            }},
+            { name: 'Сила Лоренца и радиус траектории', fn: () => {
+                const k = rnd(2, 4), r1 = rnd(2, 6);
+                return { q: `Заряженная частица движется по окружности радиусом $R_1 = ${r1}\\text{ см}$ в однородном магнитном поле. Каким станет радиус окружности (в см), если скорость частицы увеличить в $${k}$ раза?`, a: String(r1 * k), h: '$R = \\frac{mv}{|q|B}$.', s: `$R \\sim v \\Rightarrow R_2 = ${r1}\\cdot${k} = ${r1 * k}\\text{ см}$.`, d: 'ЕГЭ' };
+            }}
+        ],
+        13: [
+            { name: 'Закон Фарадея (ЭДС индукции)', fn: () => {
+                const dt = rnd(2, 5), emf = rnd(2, 8), df = dt * emf;
+                return { q: `Магнитный поток через замкнутый контур равномерно изменился на $\\Delta\\Phi = ${df}\\text{ Вб}$ за время $\\Delta t = ${dt}\\text{ с}$. Найдите модуль ЭДС индукции (в В).`, a: String(emf), h: '$|\\mathcal{E}_i| = |\\frac{\\Delta\\Phi}{\\Delta t}|$.', s: `$|\\mathcal{E}_i| = \\frac{${df}}{${dt}} = ${emf}\\text{ В}$.`, d: 'База' };
+            }},
+            { name: 'Энергия магнитного поля катушки', fn: () => {
+                const l = rnd(2, 8) * 2, i = rnd(2, 6);
+                return { q: `Через катушку индуктивностью $L = ${l}\\text{ мГн}$ течёт ток $I = ${i}\\text{ А}$. Найдите энергию магнитного поля катушки (в мДж).`, a: String(l * i * i / 2), h: '$W_L = \\frac{LI^2}{2}$.', s: `$W_L = \\frac{${l}\\cdot${i}^2}{2} = ${l * i * i / 2}\\text{ мДж}$.`, d: 'База' };
+            }},
+            { name: 'Формула Томсона (колебательный контур)', fn: () => {
+                const k = rnd(2, 4);
+                return { q: `Во сколько раз увеличится период свободных колебаний в идеальном LC-контуре, если ёмкость конденсатора увеличить в $${k * k}$ раз?`, a: String(k), h: '$T = 2\\pi\\sqrt{LC}$.', s: `$T \\sim \\sqrt{C} \\Rightarrow$ увеличится в $\\sqrt{${k*k}} = ${k}$ раз.`, d: 'ЕГЭ' };
+            }},
+            { name: 'Отражение света от плоского зеркала', fn: () => {
+                const alpha = rnd(15, 70);
+                return { q: `Угол между падающим лучом и поверхностью плоского зеркала равен $${90 - alpha}^\\circ$. Чему равен угол между падающим и отражённым лучами (в градусах)?`, a: String(2 * alpha), h: 'Ловушка! Угол падения отсчитывается от ПЕРПЕНДИКУЛЯРА: $\\alpha = 90^\\circ - ' + (90 - alpha) + '^\\circ = ' + alpha + '^\\circ$.', s: `Угол падения $\\alpha = ${alpha}^\\circ$, угол отражения $\\beta = ${alpha}^\\circ$, между ними $${2 * alpha}^\\circ$.`, d: 'ЕГЭ' };
+            }},
+            { name: 'Оптическая сила и формула тонкой линзы', fn: () => {
+                const pairs = [[10, 15, 30], [10, 20, 20], [12, 20, 30], [15, 20, 60], [20, 30, 60]];
+                const [F, d, f] = pick(pairs);
+                return { q: `Предмет находится на расстоянии $d = ${d}\\text{ см}$ от тонкой собирающей линзы с фокусным расстоянием $F = ${F}\\text{ см}$. На каком расстоянии $f$ от линзы получится действительное изображение (в см)?`, a: String(f), h: '$\\frac{1}{F} = \\frac{1}{d} + \\frac{1}{f}$.', s: `$\\frac{1}{f} = \\frac{1}{${F}} - \\frac{1}{${d}} = \\frac{1}{${f}} \\Rightarrow f = ${f}\\text{ см}$.`, d: 'ЕГЭ' };
+            }}
+        ],
+        14: [
+            { name: 'Цепь с источником и реостатом', fn: () => ({
+                q: `Источник тока с ЭДС $\\mathcal{E}$ и ненулевым внутренним сопротивлением $r$ подключён к реостату. Ползунок реостата передвинули так, что его сопротивление $R$ увеличилось. Выберите ВСЕ верные утверждения:<br>1) Сила тока в цепи уменьшилась.<br>2) Напряжение на клеммах источника уменьшилось.<br>3) Напряжение на клеммах источника увеличилось.<br>4) Тепловая мощность на внутреннем сопротивлении уменьшилась.<br>5) ЭДС источника увеличилась.`,
+                a: '134', unordered: true, h: '$I = \\frac{\\mathcal{E}}{R+r}$, $U = \\mathcal{E} - Ir$, $P_r = I^2 r$.', s: 'При росте $R$ ток $I$ падает (1), $U = \\mathcal{E} - Ir$ растёт (3), $P_r = I^2 r$ падает (4). Ответ: 134.', d: 'ЕГЭ'
+            })},
+            { name: 'Колебания в идеальном LC-контуре', fn: () => ({
+                q: `В идеальном колебательном контуре происходят свободные гармонические колебания заряда $q(t) = q_m\\cos(\\omega t)$ с периодом $T = 4\\text{ мкс}$. Выберите ВСЕ верные утверждения:<br>1) В момент $t = 0$ энергия магнитного поля катушки максимальна.<br>2) В момент $t = 1\\text{ мкс}$ сила тока максимальна по модулю.<br>3) Период колебаний энергии электрического поля равен $2\\text{ мкс}$.<br>4) Полная энергия контура остаётся постоянной.<br>5) Через $2\\text{ мкс}$ конденсатор полностью разряжен.`,
+                a: '234', unordered: true, h: '$T/4 = 1\\text{ мкс}$ — момент разрядки и макс. тока; $T_W = T/2 = 2\\text{ мкс}$.', s: 'При $t=1\\text{ мкс} = T/4$ заряд $0$, ток макс (2); $T_W = 2\\text{ мкс}$ (3); контур идеальный $\\Rightarrow W = \\text{const}$ (4). Ответ: 234.', d: 'ЕГЭ'
+            })},
+            { name: 'Изображение в собирающей линзе (F < d < 2F)', fn: () => ({
+                q: `Небольшой предмет расположен на главной оптической оси собирающей линзы на расстоянии $d = 1.5F$ от неё. Выберите ВСЕ верные утверждения:<br>1) Изображение предмета действительное.<br>2) Изображение предмета мнимое.<br>3) Изображение перевёрнутое и увеличенное.<br>4) Расстояние от линзы до изображения равно $3F$.<br>5) Если предмет приблизить к фокусу, изображение приблизится к линзе.`,
+                a: '134', unordered: true, h: 'Из $\\frac{1}{F} = \\frac{1}{1.5F} + \\frac{1}{f} \\Rightarrow f = 3F$, $\\Gamma = f/d = 2$.', s: 'При $F < d < 2F$ изображение действительное (1), перевёрнутое и увеличенное в 2 раза (3), $f = 3F$ (4). Ответ: 134.', d: 'ЕГЭ'
+            })},
+            { name: 'Правило Ленца (падение магнита в кольцо)', fn: () => ({
+                q: `Полосовой магнит падает северным полюсом вниз вдоль оси горизонтального замкнутого алюминиевого кольца. Выберите ВСЕ верные утверждения:<br>1) В кольце возникает индукционный ток.<br>2) При приближении магнит и кольцо отталкиваются.<br>3) Ускорение магнита меньше $g$.<br>4) Если кольцо разрезать, магнит всё равно будет тормозить.<br>5) В кольце выделяется джоулево тепло.`,
+                a: '1235', unordered: true, h: 'По правилу Ленца ток препятствует причине: отталкивает падающий магнит и тормозит его.', s: 'В замкнутом кольце возникает ток (1), тормозящий магнит (2, 3) с выделением тепла (5). В разрезанном тока нет. Ответ: 1235.', d: 'Профи'
+            })}
+        ],
+        15: [
+            { name: 'Отключённый конденсатор: раздвигают пластины', fn: () => ({
+                q: `Плоский конденсатор зарядили и ОТКЛЮЧИЛИ от батареи, после чего увеличили расстояние $d$ между пластинами. Как изменились: А) ёмкость $C$; Б) энергия конденсатора $W$? (1 — увеличилась, 2 — уменьшилась, 3 — не изменилась)`,
+                a: '21', exactStr: true, h: 'При отключении $q = \\text{const}$, $C \\sim 1/d$, $W = \\frac{q^2}{2C}$.', s: 'Ёмкость $C$ упала (2), значит $W = q^2/(2C)$ ВЫРОСЛА (1)! Ответ: 21.', d: 'Профи'
+            })},
+            { name: 'Подключённый конденсатор: раздвигают пластины', fn: () => ({
+                q: `Плоский конденсатор ПОДКЛЮЧЁН к источнику постоянного напряжения $U$. Расстояние $d$ между его пластинами увеличили. Как изменились: А) ёмкость $C$; Б) заряд пластин $q$? (1 — увеличилась, 2 — уменьшилась, 3 — не изменилась)`,
+                a: '22', exactStr: true, h: 'При подключении $U = \\text{const}$, $C \\sim 1/d$, $q = CU$.', s: '$C$ уменьшилась (2), заряд $q = CU$ уменьшился (2). Ответ: 22.', d: 'ЕГЭ'
+            })},
+            { name: 'Уменьшение сопротивления реостата в цепи', fn: () => ({
+                q: `В цепи из источника тока ($r > 0$) и реостата уменьшили сопротивление реостата $R$. Как изменились: А) сила тока $I$; Б) напряжение на клеммах источника $U$? (1 — увеличилась, 2 — уменьшилась, 3 — не изменилась)`,
+                a: '12', exactStr: true, h: '$I = \\mathcal{E}/(R+r)$, $U = \\mathcal{E} - Ir$.', s: 'Ток $I$ вырос (1), напряжение $U = \\mathcal{E} - Ir$ упало (2). Ответ: 12.', d: 'ЕГЭ'
+            })},
+            { name: 'Увеличение ёмкости в LC-контуре', fn: () => ({
+                q: `В идеальном колебательном контуре увеличили ёмкость конденсатора $C$. Как изменились: А) период колебаний $T$; Б) длина излучаемой электромагнитной волны $\\lambda$? (1 — увеличилась, 2 — уменьшилась, 3 — не изменилась)`,
+                a: '11', exactStr: true, h: '$T = 2\\pi\\sqrt{LC}$, $\\lambda = cT$.', s: 'Период вырос (1), длина волны $\\lambda = cT$ тоже выросла (1). Ответ: 11.', d: 'База'
+            })}
+        ],
+        16: [
+            { name: 'Состав ядра (нейтроны и протоны)', fn: () => {
+                const z = rnd(20, 92), n = rnd(22, 146), a = z + n;
+                return { q: `Сколько нейтронов содержится в нейтральном атоме изотопа $^{${a}}_{${z}}X$?`, a: String(n), h: '$N = A - Z$.', s: `$N = ${a} - ${z} = ${n}$.`, d: 'База' };
+            }},
+            { name: 'Альфа- и бета-распады', fn: () => {
+                const z = rnd(82, 92), a = rnd(210, 238), isAlpha = rnd(0, 1) === 0;
+                return isAlpha
+                    ? { q: `Ядро $^{${a}}_{${z}}X$ испытало один $\\alpha$-распад. Чему равно массовое число $A$ образовавшегося ядра?`, a: String(a - 4), h: '$\\alpha$-частица это $^4_2\\text{He}$: массовое число уменьшается на 4.', s: `$A_{\\text{нов}} = ${a} - 4 = ${a - 4}$.`, d: 'База' }
+                    : { q: `Ядро $^{${a}}_{${z}}X$ испытало электронный $\\beta^-$-распад. Чему равно зарядовое число $Z$ нового ядра?`, a: String(z + 1), h: 'При $\\beta^-$-распаде вылетает $^0_{-1}e$, значит $Z$ растёт на 1.', s: `$Z_{\\text{нов}} = ${z} + 1 = ${z + 1}$.`, d: 'ЕГЭ' };
+            }},
+            { name: 'Период полураспада (осталось / распалось)', fn: () => {
+                const n0 = pick([80, 160, 320, 400]), k = rnd(2, 4), T = rnd(2, 6), t = T * k;
+                const askDecayed = rnd(0, 1) === 1;
+                const left = n0 / Math.pow(2, k);
+                const ans = askDecayed ? n0 - left : left;
+                return { q: `Имеется $${n0}\\text{ г}$ радиоактивного изотопа с периодом полураспада $T = ${T}\\text{ сут}$. Сколько граммов изотопа ${askDecayed ? 'РАСПАДЁТСЯ' : 'ОСТАНЕТСЯ'} через $t = ${t}\\text{ сут}$?`, a: String(ans), h: `Прошло $${k}$ периода полураспада: осталось $m_0 / 2^{${k}} = ${left}\\text{ г}$.`, s: `Осталось $${left}\\text{ г}$, ${askDecayed ? `значит распалось $${n0} - ${left} = ${ans}\\text{ г}$.` : `ответ: ${left}\\text{ г}$.`}`, d: 'ЕГЭ' };
+            }},
+            { name: 'Энергетические уровни атома (постулат Бора)', fn: () => {
+                const eLow = rnd(6, 13), eHigh = rnd(1, 5);
+                return { q: `Атом переходит из возбуждённого состояния с энергией $E_2 = -${eHigh}\\text{ эВ}$ в основное состояние $E_1 = -${eLow}\\text{ эВ}$. Найдите энергию излучаемого фотона (в эВ).`, a: String(eLow - eHigh), h: '$E = E_2 - E_1$.', s: `$E = (-${eHigh}) - (-${eLow}) = ${eLow - eHigh}\\text{ эВ}$.`, d: 'База' };
+            }},
+            { name: 'Импульс и энергия фотона', fn: () => {
+                const k = rnd(2, 5);
+                return { q: `Длину волны монохроматического света уменьшили в $${k}$ раза. Во сколько раз увеличился импульс каждого фотона?`, a: String(k), h: '$p = \\frac{h}{\\lambda}$.', s: `Импульс обратно пропорционален $\\lambda$, значит вырастет в $${k}$ раза.`, d: 'База' };
+            }}
+        ],
+        17: [
+            { name: 'Уравнение Эйнштейна для фотоэффекта', fn: () => {
+                const aOut = rnd(2, 5), ek = rnd(2, 8), ePh = aOut + ek;
+                return { q: `На поверхность металла с работой выхода $A_{\\text{вых}} = ${aOut}\\text{ эВ}$ падают фотоны с энергией $E = ${ePh}\\text{ эВ}$. Найдите максимальную кинетическую энергию фотоэлектронов (в эВ).`, a: String(ek), h: '$E = A_{\\text{вых}} + E_{k\\max}$.', s: `$E_{k\\max} = ${ePh} - ${aOut} = ${ek}\\text{ эВ}$.`, d: 'База' };
+            }},
+            { name: 'Соответствие: уменьшили длину волны света', fn: () => ({
+                q: `В опыте по фотоэффекту длину волны падающего света уменьшили, не меняя металл катода. Как изменились: А) максимальная кинетическая энергия фотоэлектронов; Б) работа выхода электронов? (1 — увеличилась, 2 — уменьшилась, 3 — не изменилась)`,
+                a: '13', exactStr: true, h: '$E = hc/\\lambda$ выросла, а $A_{\\text{вых}}$ зависит только от металла!', s: '$E_{k\\max}$ выросла (1), работа выхода не изменилась (3). Ответ: 13.', d: 'ЕГЭ'
+            })},
+            { name: 'Соответствие: увеличили интенсивность света', fn: () => ({
+                q: `В установке по исследованию фотоэффекта увеличили интенсивность (яркость) падающего света при неизменной частоте. Как изменились: А) фототок насыщения; Б) запирающее напряжение? (1 — увеличилась, 2 — уменьшилась, 3 — не изменилась)`,
+                a: '13', exactStr: true, h: 'Ловушка ФИПИ! Яркость меняет число фотонов (ток), но НЕ энергию одного фотона ($U_{\\text{з}}$)!', s: 'Ток насыщения вырос (1), запирающее напряжение не изменилось (3). Ответ: 13.', d: 'Профи'
+            })},
+            { name: 'Запирающее напряжение в эВ → В', fn: () => {
+                const aOut = rnd(2, 4), uZ = rnd(1, 5), ePh = aOut + uZ;
+                return { q: `Энергия падающих фотонов равна $${ePh}\\text{ эВ}$, работа выхода электронов из металла — $${aOut}\\text{ эВ}$. Чему равно запирающее напряжение $U_{\\text{з}}$ (в В)?`, a: String(uZ), h: '$eU_{\\text{з}} = E - A_{\\text{вых}}$; $1\\text{ эВ} / e = 1\\text{ В}$.', s: `$eU_{\\text{з}} = ${ePh} - ${aOut} = ${uZ}\\text{ эВ} \\Rightarrow U_{\\text{з}} = ${uZ}\\text{ В}$.`, d: 'ЕГЭ' };
+            }}
+        ],
+        18: [
+            { name: 'Теория: все 5 разделов (Вариант 1)', fn: () => ({
+                q: `Выберите ВСЕ верные утверждения (введите цифры слитно):<br>1) При свободном падении тела без сопротивления воздуха его ускорение постоянно.<br>2) Сила Архимеда зависит от плотности материала, из которого сделано тело.<br>3) Внутренняя энергия идеального газа зависит от его абсолютной температуры.<br>4) Одноимённые точечные заряды притягиваются друг к другу.<br>5) При электронном $\\beta^-$-распаде зарядовое число ядра увеличивается на 1.`,
+                a: '135', unordered: true, h: 'Проверьте каждое утверждение: 2 (зависит от жидкости) и 4 (отталкиваются) — ложные.', s: 'Верны 1, 3 и 5. Ответ: 135.', d: 'ЕГЭ'
+            })},
+            { name: 'Теория: все 5 разделов (Вариант 2)', fn: () => ({
+                q: `Выберите ВСЕ верные утверждения:<br>1) Сила трения покоя всегда равна $\\mu N$.<br>2) Давление насыщенного водяного пара зависит только от температуры.<br>3) Внутри однородного проводника в электростатическом поле напряжённость равна нулю.<br>4) Сила Лоренца совершает положительную работу над движущимся зарядом.<br>5) Красная граница фотоэффекта зависит от материала катода.`,
+                a: '235', unordered: true, h: 'Трение покоя $\\le \\mu N$, а сила Лоренца перпендикулярна скорости ($A = 0$).', s: 'Верны 2, 3 и 5. Ответ: 235.', d: 'ЕГЭ'
+            })},
+            { name: 'Теория: все 5 разделов (Вариант 3)', fn: () => ({
+                q: `Выберите ВСЕ верные утверждения:<br>1) Импульс замкнутой системы тел сохраняется при любых внутренних взаимодействиях.<br>2) В процессе кипения жидкости при постоянном давлении её температура растёт.<br>3) Сила тока в последовательно соединённых резисторах одинакова.<br>4) Явление дифракции доказывает волновую природу света.<br>5) Нейтрон имеет положительный электрический заряд.`,
+                a: '134', unordered: true, h: 'При кипении температура постоянна; нейтрон электрически нейтрален.', s: 'Верны 1, 3 и 4. Ответ: 134.', d: 'ЕГЭ'
+            })},
+            { name: 'Теория: все 5 разделов (Вариант 4)', fn: () => ({
+                q: `Выберите ВСЕ верные утверждения:<br>1) Период математического маятника не зависит от массы груза.<br>2) При кристаллизации жидкости выделяется теплота.<br>3) Магнитное поле существует только вокруг неподвижных электрических зарядов.<br>4) Рассеивающая линза всегда даёт мнимое уменьшенное изображение действительного предмета.<br>5) Фотоны не обладают импульсом.`,
+                a: '124', unordered: true, h: 'Магнитное поле создают движущиеся заряды; фотон имеет импульс $p = h/\\lambda$.', s: 'Верны 1, 2 и 4. Ответ: 124.', d: 'ЕГЭ'
+            })},
+            { name: 'Теория: все 5 разделов (Вариант 5)', fn: () => ({
+                q: `Выберите ВСЕ верные утверждения:<br>1) Первая космическая скорость зависит от массы планеты и её радиуса.<br>2) В адиабатном процессе отсутствует теплообмен с окружающей средой.<br>3) Идеальный вольтметр имеет нулевое сопротивление.<br>4) В дифракционной решётке красный свет отклоняется сильнее фиолетового.<br>5) Период полураспада зависит от температуры образца.`,
+                a: '124', unordered: true, h: 'У идеального вольтметра $R_V = \\infty$; период полураспада не зависит от температуры.', s: 'Верны 1, 2 и 4. Ответ: 124.', d: 'Профи'
+            })}
+        ],
+        19: [
+            { name: 'Шкала прибора: погрешность = половина цены деления', fn: () => {
+                const start = rnd(1, 4), step = 1, divs = 5, ptr = rnd(3, 8);
+                const c = step / divs; // 0.2
+                const err = c / 2; // 0.1
+                const val = +(start + ptr * c).toFixed(1);
+                const ansStr = val.toFixed(1) + err.toFixed(1);
+                return { q: `Определите показание динамометра, если погрешность измерения равна половине цены деления. В ответе запишите показание и погрешность слитно без пробелов (например: 2.40.1). ${svgScale(start, step, divs, ptr, 'Н')}`, a: ansStr, exactStr: true, h: `Цена деления $c = 1/5 = 0.2\\text{ Н}$, погрешность $0.1\\text{ Н}$.`, s: `Показание $${val.toFixed(1)}\\text{ Н}$, погрешность $${err.toFixed(1)}\\text{ Н}$. В бланк слитно: ${ansStr}.`, d: 'ЕГЭ' };
+            }},
+            { name: 'Шкала прибора: погрешность = цена деления', fn: () => {
+                const start = rnd(0, 2) * 2, step = 2, divs = 4, ptr = rnd(2, 7);
+                const c = step / divs; // 0.5
+                const val = +(start + ptr * c).toFixed(1);
+                const ansStr = val.toFixed(1) + c.toFixed(1);
+                return { q: `Определите показание вольтметра, если погрешность равна цене деления. Запишите число и погрешность слитно без пробелов (через точку, напр. 3.50.5). ${svgScale(start, step, divs, ptr, 'В')}`, a: ansStr, exactStr: true, h: `Между делениями шаг $2\\text{ В}$ и $4$ промежутка $\\Rightarrow c = 0.5\\text{ В}$.`, s: `Показание $${val.toFixed(1)}\\text{ В}$, погрешность $${c.toFixed(1)}\\text{ В}$. Слитно: ${ansStr}.`, d: 'ЕГЭ' };
+            }},
+            { name: 'Метод рядов (деление погрешности на N)', fn: () => {
+                const n = 50, mTot = rnd(40, 80) * 5, errTot = 5;
+                const m1 = (mTot / n).toFixed(1), err1 = (errTot / n).toFixed(1);
+                const ansStr = m1 + err1;
+                return { q: `На весах с погрешностью $${errTot}\\text{ г}$ измерили массу пачки из $${n}$ одинаковых скрепок: получилось $${mTot}\\text{ г}$. Запишите массу ОДНОЙ скрепки и погрешность (в г) слитно без пробелов (через точку).`, a: ansStr, exactStr: true, h: 'В методе рядов на $N$ делится и измеренное значение, и погрешность!', s: `$m_1 = ${mTot}/${n} = ${m1}\\text{ г}$, $\\Delta m_1 = ${errTot}/${n} = ${err1}\\text{ г}$. Ответ: ${ansStr}.`, d: 'Профи' };
+            }},
+            { name: 'Правило дописывания нуля после запятой', fn: () => {
+                const v = rnd(10, 25);
+                const ansStr = `${v}.00.5`;
+                return { q: `Термометр с ценой деления $1^\\circ\\text{C}$ и погрешностью $0.5^\\circ\\text{C}$ показывает ровно $${v}^\\circ\\text{C}$. Как правильно записать результат в бланк ЕГЭ (слитно через точку)?`, a: ansStr, exactStr: true, h: 'Ловушка ФИПИ! Количество знаков после запятой у числа и погрешности должно совпадать: допиши «.0»!', s: `Так как у $0.5$ один знак после запятой, пишем $${v}.0$ и $0.5$ слитно: ${ansStr}.`, d: 'Профи' };
+            }}
+        ],
+        20: [
+            { name: 'Математический маятник: зависимость T от длины', fn: () => ({
+                q: `Нужно экспериментально проверить зависимость периода колебаний математического маятника от ДЛИНЫ нити. Выберите номера двух установок (слитно, 2 цифры):<br>1) $m = 50\\text{ г}$, $l = 40\\text{ см}$, $\\alpha = 5^\\circ$<br>2) $m = 100\\text{ г}$, $l = 80\\text{ см}$, $\\alpha = 5^\\circ$<br>3) $m = 50\\text{ г}$, $l = 80\\text{ см}$, $\\alpha = 5^\\circ$<br>4) $m = 50\\text{ г}$, $l = 80\\text{ см}$, $\\alpha = 10^\\circ$`,
+                a: '13', unordered: true, h: 'Длина $l$ должна быть разной, а масса $m$ и угол $\\alpha$ — одинаковыми!', s: 'У установок 1 и 3 одинаковые $m = 50\\text{ г}$ и $\\alpha = 5^\\circ$, но разная длина $l$. Ответ: 13.', d: 'База'
+            })},
+            { name: 'Сопротивление проводника: зависимость от сечения S', fn: () => ({
+                q: `Нужно исследовать зависимость сопротивления проволоки от ПЛОЩАДИ поперечного сечения $S$. Выберите два номера установок (слитно):<br>1) Медь, $L = 1\\text{ м}$, $S = 1\\text{ мм}^2$<br>2) Железо, $L = 1\\text{ м}$, $S = 2\\text{ мм}^2$<br>3) Медь, $L = 2\\text{ м}$, $S = 2\\text{ мм}^2$<br>4) Медь, $L = 1\\text{ м}$, $S = 2\\text{ мм}^2$`,
+                a: '14', unordered: true, h: 'Материал и длина $L$ должны совпадать, а сечение $S$ — отличаться.', s: 'Установки 1 и 4: обе из меди, $L = 1\\text{ м}$, разные $S$. Ответ: 14.', d: 'База'
+            })},
+            { name: 'Сила Архимеда: зависимость от плотности жидкости', fn: () => ({
+                q: `Нужно проверить зависимость выталкивающей силы от ПЛОТНОСТИ ЖИДКОСТИ. Выберите номера двух опытов (слитно):<br>1) Алюминий, $V = 20\\text{ см}^3$, вода<br>2) Железо, $V = 20\\text{ см}^3$, керосин<br>3) Алюминий, $V = 40\\text{ см}^3$, керосин<br>4) Алюминий, $V = 20\\text{ см}^3$, керосин`,
+                a: '14', unordered: true, h: 'Одинаковые материал и объём тела, разные жидкости!', s: 'В опытах 1 и 4 одинаковый цилиндр (алюминий $20\\text{ см}^3$), но разные жидкости. Ответ: 14.', d: 'База'
+            })},
+            { name: 'Ёмкость конденсатора: зависимость от расстояния d', fn: () => ({
+                q: `Нужно исследовать зависимость электроёмкости плоского конденсатора от РАССТОЯНИЯ $d$ между обкладками. Выберите номера двух установок (слитно):<br>1) $S = 100\\text{ см}^2$, $d = 2\\text{ мм}$, стекло<br>2) $S = 100\\text{ см}^2$, $d = 4\\text{ мм}$, воздух<br>3) $S = 200\\text{ см}^2$, $d = 4\\text{ мм}$, стекло<br>4) $S = 100\\text{ см}^2$, $d = 4\\text{ мм}$, стекло`,
+                a: '14', unordered: true, h: 'Площадь $S$ и диэлектрик должны совпадать, а $d$ — отличаться.', s: 'Установки 1 и 4: одинаковые $S = 100\\text{ см}^2$ и стекло, разное $d$. Ответ: 14.', d: 'ЕГЭ'
+            })}
+        ],
+        21: [
+            { name: 'Качественная (ТД): знак теплоты на участке p(V)', fn: () => ({
+                q: `[№21 Качественная] Одноатомный идеальный газ перевели из состояния 1 $(p_0, V_0)$ в состояние 2 $(2p_0, 2V_0)$ по прямой на диаграмме $p(V)$. Газ получал теплоту (введи 1) или отдавал (введи 2)? Полностью обоснуй ответ в тетради через 1-й закон термодинамики.`,
+                a: '1', exactStr: true, h: 'Проверь знаки $\\Delta U = \\frac{3}{2}(p_2V_2 - p_1V_1)$ и работы $A$ (площадь под графиком).', s: 'Объём растёт $\\Rightarrow A > 0$; $pV$ выросло в 4 раза $\\Rightarrow \\Delta U > 0$. По 1-му закону ТД $Q = \\Delta U + A > 0$ — газ ПОЛУЧАЛ теплоту (1).', d: 'Профи'
+            })},
+            { name: 'Качественная (Электростатика): диэлектрик в конденсаторе', fn: () => ({
+                q: `[№21 Качественная] В отключённый от батареи заряженный воздушный конденсатор вставили стеклянную пластину ($\\varepsilon = 5$). Энергия конденсатора увеличилась (введи 1) или уменьшилась (введи 2)? Обоснуй через $q = \\text{const}$ и $W = q^2/(2C)$.`,
+                a: '2', exactStr: true, h: '$q = \\text{const}$, ёмкость $C$ выросла в $\\varepsilon$ раз.', s: 'Так как $C$ выросла в 5 раз при $q = \\text{const}$, энергия $W = \\frac{q^2}{2C}$ УМЕНЬШИЛАСЬ в 5 раз (2). Разница пошла на втягивание пластины.', d: 'Профи'
+            })},
+            { name: 'Качественная (Ток): перегорание лампы в смешанной цепи', fn: () => ({
+                q: `[№21 Качественная] К идеальной батарее подключена лампа Л1 последовательно с двумя параллельными лампами Л2 и Л3. Лампа Л3 перегорела. Яркость лампы Л1 увеличилась (введи 1) или уменьшилась (введи 2)?`,
+                a: '2', exactStr: true, h: 'При обрыве параллельной ветви общее сопротивление цепи РАСТЁТ.', s: 'Сопротивление участка Л2–Л3 выросло с $R/2$ до $R$, общее сопротивление цепи выросло, ток через Л1 упал $\\Rightarrow$ яркость Л1 УМЕНЬШИЛАСЬ (2).', d: 'Профи'
+            })},
+            { name: 'Качественная (Оптика): закрытие половины линзы', fn: () => ({
+                q: `[№21 Качественная] Верхнюю половину собирающей линзы закрыли непрозрачным картоном. Что произойдёт с изображением предмета на экране? 1 — исчезнет верхняя половина; 2 — изображение останется целым, но станет менее ярким.`,
+                a: '2', exactStr: true, h: 'Лучи от каждой точки предмета проходят через ВСЮ поверхность линзы.', s: 'Изображение останется ЦЕЛЫМ, но через линзу проходит в 2 раза меньше света, поэтому оно станет тусклее (2).', d: 'Профи'
+            })}
+        ],
+        22: [
+            { name: 'Машина Атвуда (два груза через блок)', fn: () => {
+                const m2 = rnd(1, 3), a = rnd(2, 5);
+                // a = g(m1-m2)/(m1+m2) => (10-a)m1 = (10+a)m2 => pick clean pairs:
+                const pairs = [[3, 2, 2], [4, 1, 6], [3, 1, 5], [7, 3, 4], [6, 4, 2]];
+                const [mm1, mm2, aa] = pick(pairs);
+                return { q: `[№22, 2 балла] Два груза массами $m_1 = ${mm1}\\text{ кг}$ и $m_2 = ${mm2}\\text{ кг}$ связаны невесомой нерастяжимой нитью, перекинутой через идеальный неподвижный блок. Найдите ускорение грузов (в $\\text{м/с}^2$, $g = 10\\text{ м/с}^2$).`, a: String(aa), h: 'Запиши 2-й закон Ньютона для каждого груза и сложи уравнения: $a = g\\frac{m_1 - m_2}{m_1 + m_2}$.', s: `$a = 10\\cdot\\frac{${mm1}-${mm2}}{${mm1}+${mm2}} = ${aa}\\text{ м/с}^2$.`, d: 'Профи' };
+            }},
+            { name: 'Брусок под действием силы под углом 60°', fn: () => {
+                const m = 4, mu = 0.25, f = 20;
+                return { q: `[№22, 2 балла] На покоящийся брусок массой $m = ${m}\\text{ кг}$ на горизонтальном столе ($\\mu = ${mu}$) действуют силой $F = ${f}\\text{ Н}$ под углом $30^\\circ$ вверх к горизонту. Чему равна сила реакции опоры $N$ (в Н, $g = 10\\text{ м/с}^2$)?`, a: '30', h: 'Проекция на ось $OY$: $N + F\\sin 30^\\circ = mg$.', s: `$N = mg - F\\sin 30^\\circ = 40 - 20\\cdot 0.5 = 30\\text{ Н}$.`, d: 'Профи' };
+            }},
+            { name: 'Тормозной путь после съезда с гладкой горки', fn: () => {
+                const h = rnd(2, 6), mu = pick([0.2, 0.25, 0.5]);
+                const s = h / mu;
+                return { q: `[№22, 2 балла] Санки без начальной скорости съезжают с гладкой горки высотой $h = ${h}\\text{ м}$ и выезжают на горизонтальный участок с коэффициентом трения $\\mu = ${mu}$. Какой путь они пройдут по горизонтали до остановки (в м)?`, a: rAns(s), h: 'Вся потенциальная энергия уйдёт в работу трения: $mgh = \\mu mg S$.', s: `$S = \\frac{h}{\\mu} = \\frac{${h}}{${mu}} = ${rAns(s)}\\text{ м}$.`, d: 'Профи' };
+            }},
+            { name: 'Плавание льдины с грузом (гидростатика)', fn: () => {
+                const v = rnd(2, 8); // m^3, rho_ice = 900, rho_w = 1000 => max M = (1000-900)*V = 100*V
+                return { q: `[№22, 2 балла] Льдина объёмом $V = ${v}\\text{ м}^3$ ($\\rho_{\\text{л}} = 900\\text{ кг/м}^3$) плавает в пресной воде ($\\rho_{\\text{в}} = 1000\\text{ кг/м}^3$). Какую максимальную массу груза $M$ можно положить на льдину, чтобы она не утонула (в кг)?`, a: String(100 * v), h: 'В предельном случае льдина погружена полностью: $(M + \\rho_{\\text{л}}V)g = \\rho_{\\text{в}}Vg$.', s: `$M = (\\rho_{\\text{в}} - \\rho_{\\text{л}})V = 100\\cdot${v} = ${100 * v}\\text{ кг}$.`, d: 'Профи' };
+            }}
+        ],
+        23: [
+            { name: 'Тепловой баланс: остывание воды и плавление льда', fn: () => {
+                const mIce = rnd(1, 3); // Q_melt = 330 * mIce kJ; water cools from 50 to 0: c*50 = 210 kJ/kg
+                const q = 330 * mIce;
+                return { q: `[№23, 2 балла] В калориметре находится $m = ${mIce}\\text{ кг}$ льда при $0^\\circ\\text{C}$. Какое количество теплоты (в кДж) нужно подвести, чтобы полностью расплавить лёд ($\\lambda = 330\\text{ кДж/кг}$) и нагреть полученную воду на $10^\\circ\\text{C}$ ($c = 4.2\\text{ кДж/(кг}\\cdot\\text{К)}$)?`, a: rAns(q + 42 * mIce), h: '$Q = \\lambda m + cm\\Delta t$.', s: `$Q = 330\\cdot${mIce} + 4.2\\cdot${mIce}\\cdot 10 = ${rAns(q + 42 * mIce)}\\text{ кДж}$.`, d: 'Профи' };
+            }},
+            { name: 'ЭДС в стержне на рельсах в магнитном поле', fn: () => {
+                const b = rnd(1, 4), v = rnd(2, 6), l = pick([0.5, 1, 2]), r = rnd(2, 5);
+                const emf = b * v * l;
+                return { q: `[№23, 2 балла] Металлический стержень длиной $l = ${l}\\text{ м}$ движется со скоростью $v = ${v}\\text{ м/с}$ по гладким рельсам, замкнутым на резистор $R = ${r}\\text{ Ом}$, в перпендикулярном магнитном поле $B = ${b}\\text{ Тл}$. Найдите силу индукционного тока (в А).`, a: rAns(emf / r), h: '$\\mathcal{E}_i = Bvl$, $I = \\mathcal{E}_i / R$.', s: `$\\mathcal{E}_i = ${b}\\cdot${v}\\cdot${l} = ${rAns(emf)}\\text{ В} \\Rightarrow I = \\frac{${rAns(emf)}}{${r}} = ${rAns(emf / r)}\\text{ А}$.`, d: 'Профи' };
+            }},
+            { name: 'Тонкая линза: фокус по увеличению Г и d', fn: () => {
+                const g = pick([2, 3, 4]), f = rnd(10, 20);
+                // 1/F = 1/d + 1/(g*d) = (g+1)/(g*d) => d = F*(g+1)/g
+                const d = (f * (g + 1)) / g;
+                if (!Number.isInteger(d)) {
+                    return { q: `[№23, 2 балла] Собирающая линза даёт действительное увеличенное в $\\Gamma = 2$ раза изображение предмета, расположенного на расстоянии $d = 30\\text{ см}$ от линзы. Найдите фокусное расстояние $F$ линзы (в см).`, a: '20', h: '$f = \\Gamma d = 60\\text{ см}$, затем $\\frac{1}{F} = \\frac{1}{d} + \\frac{1}{f}$.', s: `$\\frac{1}{F} = \\frac{1}{30} + \\frac{1}{60} = \\frac{3}{60} \\Rightarrow F = 20\\text{ см}$.`, d: 'Профи' };
+                }
+                return { q: `[№23, 2 балла] Собирающая линза даёт действительное изображение предмета с увеличением $\\Gamma = ${g}$ при расстоянии $d = ${d}\\text{ см}$. Найдите фокусное расстояние $F$ линзы (в см).`, a: String(f), h: '$f = \\Gamma d$, далее $\\frac{1}{F} = \\frac{1}{d} + \\frac{1}{f}$.', s: `$f = ${g * d}\\text{ см} \\Rightarrow F = \\frac{d\\cdot f}{d+f} = ${f}\\text{ см}$.`, d: 'Профи' };
+            }},
+            { name: 'Полная цепь: КПД источника тока', fn: () => {
+                const r = rnd(1, 3), R = r * pick([3, 4, 9]);
+                const eff = Math.round((R / (R + r)) * 100);
+                return { q: `[№23, 2 балла] Источник тока с внутренним сопротивлением $r = ${r}\\text{ Ом}$ подключён к внешней нагрузке $R = ${R}\\text{ Ом}$. Определите КПД источника тока (в %).`, a: String(eff), h: '$\\eta = \\frac{P_{\\text{внеш}}}{P_{\\text{полн}}} = \\frac{R}{R+r}\\cdot 100\\%$.', s: `$\\eta = \\frac{${R}}{${R}+${r}}\\cdot 100\\% = ${eff}\\%$.`, d: 'Профи' };
+            }}
+        ],
+        24: [
+            { name: 'КПД прямоугольного цикла одноатомного газа', fn: () => ({
+                q: `[№24, 3 балла] Одноатомный идеальный газ совершает прямоугольный цикл $1\\text{–}2\\text{–}3\\text{–}4\\text{–}1$: $p_1 = p_4 = p_0$, $p_2 = p_3 = 2p_0$; $V_1 = V_2 = V_0$, $V_3 = V_4 = 2V_0$. Найдите КПД этого цикла (в %, округлите до целого).`,
+                a: '15', h: 'Работа $A = p_0V_0$. Теплота получается на $1\\text{–}2$ (изохора: $\\frac{3}{2}p_0V_0$) и $2\\text{–}3$ (изобара: $\\frac{5}{2}\\cdot 2p_0V_0 = 5p_0V_0$).', s: `$A = p_0V_0$, $Q_{\\text{н}} = 1.5p_0V_0 + 5p_0V_0 = 6.5p_0V_0 \\Rightarrow \\eta = \\frac{1}{6.5}\\cdot 100\\% \\approx 15\\%$.`, d: 'Профи'
+            })},
+            { name: 'Сжатие влажного воздуха с конденсацией пара', fn: () => {
+                const m0 = pick([10, 20, 30, 40]); // phi1 = 50%, V decreases by 4 => new max m = m0 / 2
+                return { q: `[№24, 3 балла] В цилиндре под поршнем находится влажный воздух с относительной влажностью $\\varphi_1 = 50\\%$, масса водяного пара $m_1 = ${m0}\\text{ г}$. Объём цилиндра изотермически уменьшили в $4$ раза. Сколько граммов воды сконденсировалось?`, a: String(m0 / 2), h: 'При сжатии в 2 раза пар стал насыщенным ($100\\%$). При дальнейшем сжатии ещё в 2 раза плотность пара постоянна, значит половина пара сконденсируется!', s: `Насыщение наступает при $V/2$, при $V/4$ останется ровно половина массы пара $\\Rightarrow m_{\\text{конд}} = ${m0}/2 = ${m0 / 2}\\text{ г}$.`, d: 'Профи' };
+            }},
+            { name: 'Смешивание двух одноатомных газов в сосудах', fn: () => {
+                const t1 = 300, t2 = 500;
+                return { q: `[№24, 3 балла] Теплоизолированный сосуд разделён перегородкой на две части. В первой находится $1\\text{ моль}$ гелия при $T_1 = ${t1}\\text{ К}$, во второй — $1\\text{ моль}$ аргона при $T_2 = ${t2}\\text{ К}$. Перегородку убрали. Найдите установившуюся температуру смеси (в К).`, a: '400', h: 'Сохраняется суммарная внутренняя энергия: $\\frac{3}{2}\\nu_1 RT_1 + \\frac{3}{2}\\nu_2 RT_2 = \\frac{3}{2}(\\nu_1 + \\nu_2)RT$.', s: `$T = \\frac{1\\cdot 300 + 1\\cdot 500}{1 + 1} = 400\\text{ К}$.`, d: 'Профи' };
+            }},
+            { name: 'Газ под тяжёлым поршнем (изменение давления)', fn: () => {
+                const m = rnd(2, 6) * 10, sCm2 = 100; // S = 0.01 m^2 => mg/S = m*10 / 0.01 = 1000*m Pa = m kPa
+                const pAtm = 100;
+                return { q: `[№24, 3 балла] В вертикальном цилиндре под подвижным поршнем массой $m = ${m}\\text{ кг}$ и площадью $S = ${sCm2}\\text{ см}^2$ находится газ. Атмосферное давление $p_0 = ${pAtm}\\text{ кПа}$. Найдите давление газа под поршнем (в кПа, $g = 10\\text{ м/с}^2$).`, a: String(pAtm + m), h: 'Условие равновесия поршня: $p = p_0 + \\frac{mg}{S}$. Не забудь перевести $S$ в $\\text{м}^2$!', s: `$p = 100 + \\frac{${m}\\cdot 10}{0.01\\cdot 1000} = ${pAtm + m}\\text{ кПа}$.`, d: 'Профи' };
+            }}
+        ],
+        25: [
+            { name: 'Теплота в цепи с конденсатором после размыкания ключа', fn: () => {
+                const c = rnd(2, 8) * 2, u = rnd(10, 30);
+                return { q: `[№25, 3 балла] Конденсатор ёмкостью $C = ${c}\\text{ мкФ}$ заряжен от источника до $U = ${u}\\text{ В}$, после чего ключ переключили на разрядку через два одинаковых последовательных резистора $R_1 = R_2$. Какое количество теплоты выделится на ОДНОМ резисторе $R_1$ (в мкДж)?`, a: String(c * u * u / 4), h: 'Полная энергия конденсатора $W = \\frac{CU^2}{2}$ разделится поровну между двумя одинаковыми резисторами!', s: `$W = \\frac{${c}\\cdot${u}^2}{2} = ${c * u * u / 2}\\text{ мкДж}$, на одном резисторе $Q_1 = W/2 = ${c * u * u / 4}\\text{ мкДж}$.`, d: 'Профи' };
+            }},
+            { name: 'Колебательный контур: связь Im и Um (ЗСЭ)', fn: () => {
+                const c = pick([1, 4, 9]), l = pick([1, 4]), um = rnd(2, 6) * 2;
+                // Im = Um * sqrt(C/L)
+                const im = um * Math.sqrt(c / l);
+                return { q: `[№25, 3 балла] В идеальном контуре ($C = ${c}\\text{ мкФ}$, $L = ${l}\\text{ мкГн}$) максимальное напряжение на конденсаторе $U_m = ${um}\\text{ В}$. Найдите максимальную силу тока в катушке $I_m$ (в А).`, a: rAns(im), h: '$\\frac{CU_m^2}{2} = \\frac{LI_m^2}{2} \\Rightarrow I_m = U_m\\sqrt{\\frac{C}{L}}$.', s: `$I_m = ${um}\\sqrt{\\frac{${c}}{${l}}} = ${rAns(im)}\\text{ А}$.`, d: 'Профи' };
+            }},
+            { name: 'Дифракционная решётка: максимальный порядок спектра', fn: () => {
+                const d = pick([2000, 2500, 3000]), lam = 500;
+                const kMax = Math.floor(d / lam);
+                return { q: `[№25, 3 балла] На дифракционную решётку с периодом $d = ${d}\\text{ нм}$ падает нормально свет с длиной волны $\\lambda = ${lam}\\text{ нм}$. Найдите максимальный порядок дифракционного максимума $k_{\\max}$.`, a: String(kMax), h: 'Так как $\\sin\\varphi \\le 1$, то $k_{\\max} = \\lfloor d/\\lambda \\rfloor$.', s: `$k_{\\max} = \\lfloor ${d}/${lam} \\rfloor = ${kMax}$.`, d: 'Профи' };
+            }},
+            { name: 'Частица в магнитном поле: разгон в поле U', fn: () => {
+                const k = rnd(2, 4);
+                return { q: `[№25, 3 балла] Заряженная частица разгоняется из состояния покоя ускоряющим напряжением $U$ и влетает в однородное магнитное поле $B$. Во сколько раз увеличится радиус её окружности, если напряжение $U$ увеличить в $${k * k}$ раз?`, a: String(k), h: '$qU = \\frac{mv^2}{2} \\Rightarrow v \\sim \\sqrt{U}$, а $R = \\frac{mv}{qB} \\sim \\sqrt{U}$.', s: `$R \\sim \\sqrt{U} \\Rightarrow$ радиус увеличится в $\\sqrt{${k*k}} = ${k}$ раз.`, d: 'Профи' };
+            }}
+        ],
+        26: [
+            { name: 'Кинематическая связь с подвижным блоком', fn: () => {
+                const aBlock = rnd(1, 5);
+                return { q: `[№26, 4 балла с обоснованием] В системе с одним идеальным подвижным блоком, один конец нити которого закреплён на потолке, ось блока движется вверх с ускорением $a_2 = ${aBlock}\\text{ м/с}^2$. С каким ускорением $a_1$ движется свободный конец нити (в $\\text{м/с}^2$)? Не забудь в тетради обосновать ИСО, невесомость и нерастяжимость нити.`, a: String(aBlock * 2), h: 'Из постоянства длины нити $L = 2y_2 - y_1 = \\text{const} \\Rightarrow a_1 = 2a_2$.', s: `$a_1 = 2\\cdot${aBlock} = ${aBlock * 2}\\text{ м/с}^2$.`, d: 'Профи' };
+            }},
+            { name: 'Баллистический маятник (пуля + брусок: ЗСИ + ЗСЭ)', fn: () => {
+                const vAfter = pick([2, 4, 6]); // h = v^2/(2g)
+                const mBullet = 0.01, mBlock = 0.99; // M+m = 1 kg => vBullet = vAfter * 100
+                const vBullet = vAfter * 100;
+                const hCm = (vAfter * vAfter / 20) * 100;
+                return { q: `[№26, 4 балла с обоснованием] Пуля массой $m = 10\\text{ г}$, летящая горизонтально со скоростью $v = ${vBullet}\\text{ м/с}$, застревает в покоящемся на нити бруске массой $M = 990\\text{ г}$. На какую максимальную высоту $h$ поднимется брусок с пулей (в см, $g = 10\\text{ м/с}^2$)?`, a: rAns(hCm), h: '1) ЗСИ при ударе: $u = \\frac{mv}{m+M}$; 2) ЗСЭ после удара: $h = \\frac{u^2}{2g}$.', s: `$u = \\frac{0.01\\cdot${vBullet}}{1} = ${vAfter}\\text{ м/с} \\Rightarrow h = \\frac{${vAfter}^2}{20} = ${rAns(hCm / 100)}\\text{ м} = ${rAns(hCm)}\\text{ см}$.`, d: 'Профи' };
+            }},
+            { name: 'Мёртвая петля (минимальная высота старта)', fn: () => {
+                const r = rnd(2, 8) * 10; // cm -> H = 2.5 R
+                return { q: `[№26, 4 балла с обоснованием] Небольшая шайба без начальной скорости соскальзывает с гладкой горки и попадает на внутреннюю поверхность гладкой вертикальной «мёртвой петли» радиусом $R = ${r}\\text{ см}$. С какой минимальной высоты $H$ она должна стартовать, чтобы не оторваться в верхней точке (в см)?`, a: rAns(2.5 * r), h: 'В верхней точке $N = 0 \\Rightarrow mg = mv^2/R$, плюс ЗСЭ: $mgH = mg(2R) + mv^2/2 \\Rightarrow H = 2.5R$.', s: `$H = 2.5\\cdot${r} = ${rAns(2.5 * r)}\\text{ см}$.`, d: 'Профи' };
+            }},
+            { name: 'Разрыв снаряда в верхней точке траектории', fn: () => {
+                const v0 = rnd(10, 25); // equal halves, one falls straight down (v1 = 0) => v2 = 2*v0
+                return { q: `[№26, 4 балла с обоснованием] Снаряд в верхней точке траектории имел горизонтальную скорость $v = ${v0}\\text{ м/с}$ и разорвался на два одинаковых осколка. Первый осколок сразу начал падать вертикально вниз (его горизонтальная скорость стала $0$). Чему равна горизонтальная скорость второго осколка сразу после разрыва (в м/с)?`, a: String(2 * v0), h: 'По горизонтальной оси $OX$ при быстром разрыве выполняется ЗСИ: $2m\\cdot v = m\\cdot 0 + m\\cdot v_2$.', s: `$v_2 = 2v = 2\\cdot${v0} = ${2 * v0}\\text{ м/с}$.`, d: 'Профи' };
+            }}
+        ]
+    };
+
+    // Маппинг категорий уроков -> какие номера/прототипы использовать в практике после урока (12 задач)
+    const CAT_TO_EGE_POOLS = {
+        math:  [1, 2],
+        kin:   [1, 5, 6],
+        kin_g: [1, 5],
+        kin_c: [1, 6],
+        kin_f: [1, 5],
+        dyn:   [2, 5, 6, 22],
+        dyn_k: [26, 22],
+        p2:    [22, 24, 25, 26],
+        imp:   [3, 26],
+        ene:   [3, 6, 22, 26],
+        stat:  [4, 22],
+        hydr:  [4, 5, 22],
+        osc:   [4, 5, 6],
+        mkt:   [7, 10],
+        iso:   [7, 10, 24],
+        hum:   [9, 10, 24],
+        cal:   [8, 9, 23],
+        td:    [8, 9, 10, 21, 24],
+        el:    [11, 15, 21],
+        cap:   [11, 15, 25],
+        dc:    [12, 14, 15, 21, 23],
+        mag:   [12, 14, 25],
+        emi:   [13, 14, 23],
+        lc:    [13, 14, 15, 25],
+        opt:   [13, 21],
+        lens:  [13, 14, 21, 23],
+        wave:  [13, 25],
+        nuc:   [16],
+        quant: [16, 17],
+        photo: [17],
+        exp:   [19, 20],
+        th18:  [18]
+    };
+
+    function createTaskFromProto(egeNum, protoObj, overrides = {}) {
+        const meta = EGE_NUM_META[egeNum] || EGE_NUM_META[1];
+        const g = protoObj.fn();
         return {
-            id: `t_${lesson.id}_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
-            lessonId: lesson.id,
-            modId: lesson.modId,
-            egeNum: lesson.egeNum,
-            diff: g.d,
-            isPart2: lesson.isPart2,
+            id: overrides.id || `t_${egeNum}_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+            lessonId: overrides.lessonId || meta.lessonId,
+            modId: overrides.modId || meta.modId,
+            egeNum: Number(egeNum),
+            proto: protoObj.name,
+            diff: g.d || 'ЕГЭ',
+            isPart2: Number(egeNum) >= 21,
             text: g.q,
             answer: g.a,
+            exactStr: !!g.exactStr,
+            unordered: !!g.unordered,
             hint: g.h,
             solution: g.s
         };
     }
 
+    function generateTaskForLesson(lesson, idxHint = -1) {
+        let targetNum = lesson.egeNum;
+        let pool = EGE_PROTOTYPES[targetNum];
+        // Если урок охватывает несколько номеров (например, 19 и 20 или общие темы)
+        if (lesson.cat === 'exp' && idxHint >= 0) {
+            targetNum = (idxHint % 2 === 0) ? 19 : 20;
+            pool = EGE_PROTOTYPES[targetNum];
+        } else if (!pool || !pool.length) {
+            const altNums = CAT_TO_EGE_POOLS[lesson.cat] || [1];
+            targetNum = altNums[Math.abs(idxHint) % altNums.length];
+            pool = EGE_PROTOTYPES[targetNum] || EGE_PROTOTYPES[1];
+        }
+        const protoObj = idxHint >= 0 ? pool[idxHint % pool.length] : pick(pool);
+        return createTaskFromProto(targetNum, protoObj, { lessonId: lesson.id, modId: lesson.modId });
+    }
+
+    // После темы оставляем ровно 12 задач (10–15 задач, как положено для закрепления урока)
     function generatePracticeSet(lessonId, includeCompleted = false, count = 12) {
+        resetRng();
         const cur = LESSONS.find(l => l.id === lessonId) || LESSONS[0];
         const poolLessons = [cur];
         if (includeCompleted) {
@@ -1192,20 +1804,56 @@
         }
         const arr = [];
         for (let i = 0; i < count; i++) {
-            const pick = i < 6 ? cur : poolLessons[i % poolLessons.length];
-            arr.push(generateTaskForLesson(pick));
+            const pickL = i < 7 ? cur : poolLessons[i % poolLessons.length];
+            arr.push(generateTaskForLesson(pickL, i));
         }
         return arr;
     }
 
-    // Стартовый банк 360+ задач (по 3–4 варианта на урок)
+    // Полный банк ФИПИ: по 4 варианта КАЖДОГО прототипа всех 26 номеров (стабильные ID для сохранения прогресса!)
     function buildInitialBank() {
         const arr = [];
-        LESSONS.forEach(l => {
-            const cnt = l.modId <= 3 ? 4 : 3;
-            for (let i = 0; i < cnt; i++) arr.push(generateTaskForLesson(l));
-        });
+        for (let num = 1; num <= 26; num++) {
+            const protos = EGE_PROTOTYPES[num] || [];
+            protos.forEach((proto, pIdx) => {
+                // По 4 вариации на каждый прототип (~440+ задач сразу в банке на все 26 номеров!)
+                const variants = (num === 5 || num === 6 || num === 10 || num === 14 || num === 15 || num === 18 || num === 20 || num === 21) ? 1 : 4;
+                for (let v = 0; v < variants; v++) {
+                    setSeed(num * 10000 + pIdx * 100 + v + 42);
+                    const stableId = `fipi_n${num}_p${pIdx}_v${v}`;
+                    arr.push(createTaskFromProto(num, proto, { id: stableId }));
+                }
+            });
+        }
+        resetRng();
         return arr;
+    }
+
+    function generateMoreBankTasks(count = 20) {
+        resetRng();
+        const f = state.bankFilter;
+        let candidateNums = [];
+        if (f.egeNum !== 'all') {
+            candidateNums = [Number(f.egeNum)];
+        } else if (f.modId !== 'all') {
+            for (let n = 1; n <= 26; n++) {
+                if (String(EGE_NUM_META[n].modId) === String(f.modId)) candidateNums.push(n);
+            }
+        }
+        if (!candidateNums.length) {
+            candidateNums = Array.from({ length: 26 }, (_, i) => i + 1);
+        }
+        const added = [];
+        for (let i = 0; i < count; i++) {
+            const num = candidateNums[i % candidateNums.length];
+            const protos = EGE_PROTOTYPES[num] || EGE_PROTOTYPES[1];
+            const proto = protos[rnd(0, protos.length - 1)];
+            added.push(createTaskFromProto(num, proto));
+        }
+        state.tasks.unshift(...added);
+        updateHeaderCounts();
+        renderBankView();
+        showToast(`Добавлено +${count} свежих задач ФИПИ!`, 'green');
     }
 
     // =========================================================================
@@ -1231,6 +1879,7 @@
         tasks: [],
         lessonPracticeSets: {},
         solved: {},
+        solvedByNum: {},
         userAnswers: {},
         errorTasks: [],
         favorites: [],
@@ -1239,7 +1888,7 @@
         bestMockScore: 0,
         mockHistory: [],
         activeMock: null,
-        bankFilter: { modId: 'all', egeNum: 'all', diff: 'all', status: 'all', onlyCompleted: false, search: '' },
+        bankFilter: { modId: 'all', egeNum: 'all', diff: 'all', status: 'all', onlyCompleted: false, search: '', limit: 30 },
         formulaUI: { mode: 'flash', onlyCompleted: false, modId: 'all', idx: 0, flipped: false, learned: [], quizAns: null, quizOpts: [] },
         profile: { name: 'Ученик', avatar: '🚀', roomCode: 'ОБЩИЙ' },
         cloudOverride: { mode: '', firebaseDbUrl: '', googleScriptUrl: '' },
@@ -1260,6 +1909,7 @@
                 s.bankFilter = { ...defaultState.bankFilter, ...(p.bankFilter || {}) };
                 s.formulaUI = { ...defaultState.formulaUI, ...(p.formulaUI || {}) };
                 s.cloudOverride = { ...defaultState.cloudOverride, ...(p.cloudOverride || {}) };
+                s.solvedByNum = { ...(p.solvedByNum || {}) };
                 s.activeMock = null;
             }
         } catch (e) {}
@@ -1288,7 +1938,9 @@
     }
 
     function getMyLeaderboardPayload() {
-        const solvedCount = Object.values(state.solved || {}).filter(v => v === 'correct').length;
+        const byNum = state.solvedByNum || {};
+        const sumByNum = Object.values(byNum).reduce((acc, v) => acc + (Number(v) || 0), 0);
+        const solvedCount = Math.max(sumByNum, Object.values(state.solved || {}).filter(v => v === 'correct').length);
         return {
             id: state.uid,
             name: (state.profile.name || 'Ученик').slice(0, 24),
@@ -1296,6 +1948,7 @@
             roomCode: (state.profile.roomCode || 'ОБЩИЙ').trim().toUpperCase().slice(0, 20),
             xp: state.xp || 0,
             solvedCount,
+            solvedByNum: byNum,
             completedCount: state.completedLessons.length,
             bestMockScore: state.bestMockScore || 0,
             updatedAt: Date.now()
@@ -1378,7 +2031,7 @@
         setTimeout(() => el.remove(), 3000);
     }
 
-    function addXp(n) { state.xp = (state.xp || 0) + n; saveState(); updateHeaderCounts(); }
+    function addXp(n) { state.xp = Math.max(0, (state.xp || 0) + n); saveState(); updateHeaderCounts(); }
     function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
     function openSyncModal() { document.getElementById('syncModal').classList.remove('hidden'); }
     function openCloudGuideModal() { document.getElementById('cloudGuideModal').classList.remove('hidden'); }
@@ -1562,9 +2215,17 @@
     // =========================================================================
     function toggleLessonComplete(id) {
         const i = state.completedLessons.indexOf(id);
-        if (i >= 0) state.completedLessons.splice(i, 1);
-        else { state.completedLessons.push(id); addXp(20); showToast(`Урок ${id} пройден! +20 XP`, 'green'); }
-        saveState(); renderSidebarLessons(); renderStudyView();
+        if (i >= 0) {
+            state.completedLessons.splice(i, 1);
+            addXp(-20);
+            showToast(`Отметка с урока ${id} снята (−20 XP)`, 'white');
+        } else {
+            state.completedLessons.push(id);
+            addXp(20);
+            showToast(`Урок ${id} пройден! +20 XP`, 'green');
+        }
+        renderSidebarLessons();
+        renderStudyView();
     }
 
     let editingLessonId = null;
@@ -1592,6 +2253,26 @@
         showToast('Сгенерирован новый набор из 12 задач!', 'green');
     }
 
+    function isAnswerMatch(userRaw, task) {
+        const u = String(userRaw || '').trim().replace(/,/g, '.').replace(/\s+/g, '');
+        const a = String(task.answer || '').trim().replace(/,/g, '.').replace(/\s+/g, '');
+        if (!u) return false;
+        if (task.unordered) {
+            const su = u.split('').sort().join('');
+            const sa = a.split('').sort().join('');
+            return su === sa;
+        }
+        if (task.exactStr) {
+            return u.toLowerCase() === a.toLowerCase();
+        }
+        if (u.toLowerCase() === a.toLowerCase()) return true;
+        const nu = Number(u), na = Number(a);
+        if (!Number.isNaN(nu) && !Number.isNaN(na)) {
+            return Math.abs(nu - na) < 0.05;
+        }
+        return false;
+    }
+
     function renderTaskCard(task, ctx = 'study') {
         const status = state.solved[task.id];
         const savedAns = state.userAnswers[task.id] || '';
@@ -1599,16 +2280,19 @@
         return `
             <div class="bg-gemini-surface border ${status === 'correct' ? 'border-gemini-green/50' : status === 'wrong' ? 'border-gemini-red/50' : 'border-gemini-border'} rounded-2xl p-4 space-y-3">
                 <div class="flex flex-wrap items-center justify-between gap-2 text-[11px]">
-                    <div class="flex items-center gap-1.5">
-                        <span class="px-2 py-0.5 rounded-lg bg-gemini-bg text-white font-bold">№${task.egeNum}</span>
+                    <div class="flex flex-wrap items-center gap-1.5">
+                        <span class="px-2 py-0.5 rounded-lg ${task.isPart2 ? 'bg-gemini-purple/20 text-gemini-purple' : 'bg-gemini-bg text-white'} font-bold">№${task.egeNum}</span>
                         <span class="px-2 py-0.5 rounded-lg bg-gemini-bg text-gemini-muted">${task.diff}</span>
-                        <span class="px-2 py-0.5 rounded-lg bg-gemini-bg text-gemini-muted">Урок ${task.lessonId}</span>
+                        ${task.proto ? `<span class="px-2 py-0.5 rounded-lg bg-gemini-bg text-gemini-muted truncate max-w-[220px]" title="${task.proto}">${task.proto}</span>` : `<span class="px-2 py-0.5 rounded-lg bg-gemini-bg text-gemini-muted">Урок ${task.lessonId}</span>`}
                     </div>
-                    <button onclick="toggleFavorite('${task.id}')" class="px-2 py-0.5 rounded-lg bg-gemini-bg ${isFav ? 'text-gemini-yellow' : 'text-gemini-muted'}">${isFav ? '★' : '☆'}</button>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                        ${status === 'correct' ? '<span class="text-gemini-green font-bold">✓</span>' : ''}
+                        <button onclick="toggleFavorite('${task.id}')" class="px-2 py-0.5 rounded-lg bg-gemini-bg ${isFav ? 'text-gemini-yellow' : 'text-gemini-muted'}">${isFav ? '★' : '☆'}</button>
+                    </div>
                 </div>
                 <div class="text-sm leading-relaxed text-gemini-text">${fmtMath(task.text)}</div>
                 <div class="flex flex-wrap items-center gap-2">
-                    <input id="ans_${ctx}_${task.id}" type="text" value="${savedAns}" placeholder="Ответ..." class="flex-1 min-w-[130px] px-3 py-2 rounded-xl bg-gemini-bg border border-gemini-border text-sm text-white focus:outline-none focus:border-white/40">
+                    <input id="ans_${ctx}_${task.id}" type="text" value="${savedAns}" onkeydown="if(event.key==='Enter') checkTaskAnswer('${task.id}', '${ctx}')" placeholder="Ответ..." class="flex-1 min-w-[130px] px-3 py-2 rounded-xl bg-gemini-bg border border-gemini-border text-sm text-white focus:outline-none focus:border-white/40">
                     <button onclick="checkTaskAnswer('${task.id}', '${ctx}')" class="px-4 py-2 rounded-xl bg-white text-gemini-bg text-xs font-bold hover:opacity-90">Проверить</button>
                     <button onclick="document.getElementById('hint_${ctx}_${task.id}').classList.toggle('hidden')" class="px-3 py-2 rounded-xl bg-gemini-hover text-xs text-gemini-muted hover:text-white">Подсказка</button>
                     <button onclick="document.getElementById('sol_${ctx}_${task.id}').classList.toggle('hidden')" class="px-3 py-2 rounded-xl bg-gemini-hover text-xs text-gemini-muted hover:text-white">Решение</button>
@@ -1636,15 +2320,23 @@
         const task = findTaskById(taskId);
         if (!task) return;
         const inp = document.getElementById(`ans_${ctx}_${taskId}`);
-        const userVal = (inp ? inp.value : '').trim().replace(',', '.');
+        const userVal = (inp ? inp.value : '').trim();
         if (!userVal) { showToast('Введи ответ', 'red'); return; }
         state.userAnswers[taskId] = userVal;
-        const ok = userVal.toLowerCase() === String(task.answer).toLowerCase() || (Math.abs(parseFloat(userVal) - parseFloat(task.answer)) < 0.05);
+        const ok = isAnswerMatch(userVal, task);
         if (ok) {
-            if (state.solved[taskId] !== 'correct') addXp(10);
+            if (state.solved[taskId] !== 'correct') {
+                const xpGain = task.isPart2 ? 15 : 10;
+                const nk = String(task.egeNum || 1);
+                if (!state.solvedByNum) state.solvedByNum = {};
+                state.solvedByNum[nk] = (state.solvedByNum[nk] || 0) + 1;
+                addXp(xpGain);
+                showToast(`Верно! +${xpGain} XP (№${task.egeNum})`, 'green');
+            } else {
+                showToast('Верно! (задача уже засчитана)', 'green');
+            }
             state.solved[taskId] = 'correct';
             state.errorTasks = state.errorTasks.filter(e => e.id !== taskId);
-            showToast('Верно! +10 XP', 'green');
         } else {
             state.solved[taskId] = 'wrong';
             if (!state.errorTasks.some(e => e.id === taskId)) state.errorTasks.unshift(task);
@@ -1785,10 +2477,17 @@
     }
 
     // =========================================================================
-    // 10. ВКЛАДКА 2: БАНК ЗАДАЧ (NEOFAMILY STYLE)
+    // 10. ВКЛАДКА 2: ПОЛНЫЙ БАНК ЗАДАЧ ФИПИ (ВСЕ ПРОТОТИПЫ ПО №1–№26)
     // =========================================================================
+    function selectBankNum(numStr) {
+        state.bankFilter.egeNum = String(numStr);
+        state.bankFilter.limit = 30;
+        renderBankView();
+    }
+
     function renderBankView() {
         const f = state.bankFilter;
+        if (!f.limit) f.limit = 30;
         const filtered = state.tasks.filter(t => {
             if (f.modId !== 'all' && String(t.modId) !== String(f.modId)) return false;
             if (f.egeNum !== 'all' && String(t.egeNum) !== String(f.egeNum)) return false;
@@ -1797,50 +2496,89 @@
             if (f.status === 'solved' && state.solved[t.id] !== 'correct') return false;
             if (f.status === 'unsolved' && state.solved[t.id] === 'correct') return false;
             if (f.status === 'fav' && !state.favorites.includes(t.id)) return false;
-            if (f.search && !t.text.toLowerCase().includes(f.search.toLowerCase())) return false;
+            if (f.search && !(`${t.text} ${t.proto || ''}`).toLowerCase().includes(f.search.toLowerCase())) return false;
             return true;
         });
+
+        const totalProtos = Object.values(EGE_PROTOTYPES).reduce((a, arr) => a + arr.length, 0);
+        const shownList = filtered.slice(0, f.limit);
+        const byNum = state.solvedByNum || {};
 
         document.getElementById('viewBank').innerHTML = `
             <div class="bg-gemini-surface border border-gemini-border rounded-2xl p-5 space-y-4">
                 <div class="flex flex-wrap items-center justify-between gap-3">
                     <div>
-                        <h1 class="text-xl font-extrabold text-white">🗂️ Банк задач ФИПИ</h1>
-                        <p class="text-xs text-gemini-muted">Найдено: ${filtered.length} из ${state.tasks.length}</p>
+                        <h1 class="text-xl font-extrabold text-white">🗂️ Банк задач ФИПИ (все прототипы №1–26)</h1>
+                        <p class="text-xs text-gemini-muted">Найдено: <strong class="text-white">${filtered.length}</strong> из ${state.tasks.length} • ${totalProtos} прототипов ФИПИ (по 4–5 на каждый номер)</p>
                     </div>
-                    <button onclick="state.tasks.push(...LESSONS.slice(0,25).map(generateTaskForLesson)); updateHeaderCounts(); renderBankView(); showToast('Добавлено +25 новых задач!', 'green')" class="px-4 py-2 rounded-xl bg-white text-gemini-bg text-xs font-bold">+ Сгенерировать ещё 25</button>
+                    <div class="flex flex-wrap gap-2">
+                        <button onclick="generateMoreBankTasks(20)" class="px-4 py-2 rounded-xl bg-white text-gemini-bg text-xs font-bold hover:opacity-90">+ Ещё 20 по фильтру</button>
+                    </div>
                 </div>
+
+                <!-- Быстрый выбор номера ЕГЭ (№1–26) с количеством твоих решённых -->
+                <div class="space-y-1.5">
+                    <div class="text-[11px] text-gemini-muted flex items-center justify-between">
+                        <span>Быстрый выбор номера ЕГЭ (зелёным — твои решённые):</span>
+                        ${f.egeNum !== 'all' ? `<button onclick="selectBankNum('all')" class="text-white underline">Сбросить №</button>` : ''}
+                    </div>
+                    <div class="flex flex-wrap gap-1.5">
+                        <button onclick="selectBankNum('all')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold border transition ${f.egeNum==='all' ? 'bg-white text-gemini-bg border-white' : 'bg-gemini-bg text-gemini-muted border-gemini-border hover:text-white'}">Все</button>
+                        ${Array.from({length: 26}, (_, i) => i + 1).map(n => {
+                            const active = String(f.egeNum) === String(n);
+                            const solvedN = byNum[String(n)] || 0;
+                            const isP2 = n >= 21;
+                            const cls = active
+                                ? (isP2 ? 'bg-gemini-purple text-gemini-bg border-gemini-purple' : 'bg-white text-gemini-bg border-white')
+                                : (solvedN > 0 ? 'bg-gemini-green/10 text-gemini-green border-gemini-green/40 hover:border-gemini-green' : (isP2 ? 'bg-gemini-bg text-gemini-purple/80 border-gemini-purple/30 hover:border-gemini-purple' : 'bg-gemini-bg text-gemini-muted border-gemini-border hover:text-white'));
+                            return `<button onclick="selectBankNum('${n}')" title="${EGE_NUM_META[n].short} • Решено: ${solvedN}" class="px-2 py-1 rounded-lg text-[11px] font-bold border transition ${cls}">№${n}${solvedN > 0 ? `<span class="ml-1 opacity-80">(${solvedN})</span>` : ''}</button>`;
+                        }).join('')}
+                    </div>
+                </div>
+
                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2 text-xs">
-                    <select onchange="state.bankFilter.modId=this.value; renderBankView()" class="p-2.5 rounded-xl bg-gemini-bg border border-gemini-border text-white">
+                    <select onchange="state.bankFilter.modId=this.value; state.bankFilter.limit=30; renderBankView()" class="p-2.5 rounded-xl bg-gemini-bg border border-gemini-border text-white">
                         <option value="all">Все модули</option>
                         ${MODULES.map(m => `<option value="${m.id}" ${String(f.modId)===String(m.id)?'selected':''}>${m.title}</option>`).join('')}
                     </select>
-                    <select onchange="state.bankFilter.egeNum=this.value; renderBankView()" class="p-2.5 rounded-xl bg-gemini-bg border border-gemini-border text-white">
+                    <select onchange="state.bankFilter.egeNum=this.value; state.bankFilter.limit=30; renderBankView()" class="p-2.5 rounded-xl bg-gemini-bg border border-gemini-border text-white">
                         <option value="all">Любой № ЕГЭ</option>
-                        ${Array.from({length: 26}, (_, i) => i + 1).map(n => `<option value="${n}" ${String(f.egeNum)===String(n)?'selected':''}>Задание №${n}</option>`).join('')}
+                        ${Array.from({length: 26}, (_, i) => i + 1).map(n => `<option value="${n}" ${String(f.egeNum)===String(n)?'selected':''}>№${n} — ${EGE_NUM_META[n].short}</option>`).join('')}
                     </select>
-                    <select onchange="state.bankFilter.diff=this.value; renderBankView()" class="p-2.5 rounded-xl bg-gemini-bg border border-gemini-border text-white">
+                    <select onchange="state.bankFilter.diff=this.value; state.bankFilter.limit=30; renderBankView()" class="p-2.5 rounded-xl bg-gemini-bg border border-gemini-border text-white">
                         <option value="all">Любая сложность</option>
                         <option value="База" ${f.diff==='База'?'selected':''}>База</option>
                         <option value="ЕГЭ" ${f.diff==='ЕГЭ'?'selected':''}>ЕГЭ</option>
                         <option value="Профи" ${f.diff==='Профи'?'selected':''}>Профи</option>
                     </select>
-                    <select onchange="state.bankFilter.status=this.value; renderBankView()" class="p-2.5 rounded-xl bg-gemini-bg border border-gemini-border text-white">
+                    <select onchange="state.bankFilter.status=this.value; state.bankFilter.limit=30; renderBankView()" class="p-2.5 rounded-xl bg-gemini-bg border border-gemini-border text-white">
                         <option value="all">Все статусы</option>
                         <option value="unsolved" ${f.status==='unsolved'?'selected':''}>Не решённые</option>
                         <option value="solved" ${f.status==='solved'?'selected':''}>Решённые</option>
                         <option value="fav" ${f.status==='fav'?'selected':''}>Избранное</option>
                     </select>
-                    <input type="text" value="${f.search}" oninput="state.bankFilter.search=this.value; renderBankView()" placeholder="Поиск по условию..." class="p-2.5 rounded-xl bg-gemini-bg border border-gemini-border text-white">
+                    <input type="text" value="${f.search}" oninput="state.bankFilter.search=this.value; state.bankFilter.limit=30; renderBankView()" placeholder="Поиск по условию/прототипу..." class="p-2.5 rounded-xl bg-gemini-bg border border-gemini-border text-white">
                 </div>
                 <label class="inline-flex items-center gap-2 cursor-pointer text-xs font-semibold text-gemini-green">
-                    <input type="checkbox" ${f.onlyCompleted?'checked':''} onchange="state.bankFilter.onlyCompleted=this.checked; renderBankView()" class="w-4 h-4 accent-gemini-green">
+                    <input type="checkbox" ${f.onlyCompleted?'checked':''} onchange="state.bankFilter.onlyCompleted=this.checked; state.bankFilter.limit=30; renderBankView()" class="w-4 h-4 accent-gemini-green">
                     <span>Только по пройденным урокам (${state.completedLessons.length}/108)</span>
                 </label>
             </div>
+
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                ${filtered.length ? filtered.slice(0, 30).map(t => renderTaskCard(t, 'bank')).join('') : '<div class="col-span-full p-10 text-center text-sm text-gemini-muted bg-gemini-surface rounded-2xl border border-gemini-border">Задач по выбранным фильтрам нет.</div>'}
+                ${shownList.length ? shownList.map(t => renderTaskCard(t, 'bank')).join('') : '<div class="col-span-full p-10 text-center text-sm text-gemini-muted bg-gemini-surface rounded-2xl border border-gemini-border">Задач по выбранным фильтрам нет. Нажми «+ Ещё 20 по фильтру», чтобы сгенерировать новые.</div>'}
             </div>
+
+            ${filtered.length > shownList.length ? `
+                <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
+                    <button onclick="state.bankFilter.limit += 30; renderBankView()" class="px-5 py-2.5 rounded-xl bg-gemini-surface border border-gemini-border hover:border-white/40 text-xs font-bold text-white transition">
+                        Показать ещё 30 (показано ${shownList.length} из ${filtered.length})
+                    </button>
+                    <button onclick="state.bankFilter.limit = ${filtered.length}; renderBankView()" class="px-4 py-2.5 rounded-xl bg-gemini-hover text-xs font-semibold text-gemini-muted hover:text-white transition">
+                        Показать все (${filtered.length})
+                    </button>
+                </div>
+            ` : ''}
         `;
     }
 
@@ -1864,10 +2602,11 @@
         renderFormulasView();
     }
     function markFormulaLearned(id, know) {
+        const has = state.formulaUI.learned.includes(id);
         if (know) {
-            if (!state.formulaUI.learned.includes(id)) { state.formulaUI.learned.push(id); addXp(2); showToast('Выучено! +2 XP', 'green'); }
+            if (!has) { state.formulaUI.learned.push(id); addXp(2); showToast('Выучено! +2 XP', 'green'); }
         } else {
-            state.formulaUI.learned = state.formulaUI.learned.filter(x => x !== id);
+            if (has) { state.formulaUI.learned = state.formulaUI.learned.filter(x => x !== id); addXp(-2); showToast('Убрано из выученных (−2 XP)', 'white'); }
         }
         saveState(); stepFormula(1);
     }
@@ -1981,11 +2720,10 @@
                 if (l) pool.push(generateTaskForLesson(l));
             });
         } else {
+            resetRng();
             for (let n = 1; n <= 26; n++) {
-                const match = LESSONS.find(l => l.egeNum === n) || LESSONS[rnd(0, LESSONS.length - 1)];
-                const t = generateTaskForLesson(match);
-                t.egeNum = n;
-                pool.push(t);
+                const protos = EGE_PROTOTYPES[n] || EGE_PROTOTYPES[1];
+                pool.push(createTaskFromProto(n, pick(protos)));
             }
         }
         state.activeMock = {
@@ -2012,10 +2750,19 @@
         clearInterval(mockInterval);
         let okCount = 0;
         m.tasks.forEach(t => {
-            const val = (m.answers[t.id] || '').trim().replace(',', '.');
-            const ok = val && (val.toLowerCase() === String(t.answer).toLowerCase() || Math.abs(parseFloat(val) - parseFloat(t.answer)) < 0.05);
-            if (ok) okCount++;
-            else if (!state.errorTasks.some(e => e.id === t.id)) state.errorTasks.unshift(t);
+            const val = (m.answers[t.id] || '').trim();
+            const ok = isAnswerMatch(val, t);
+            if (ok) {
+                okCount++;
+                if (state.solved[t.id] !== 'correct') {
+                    state.solved[t.id] = 'correct';
+                    const nk = String(t.egeNum || 1);
+                    if (!state.solvedByNum) state.solvedByNum = {};
+                    state.solvedByNum[nk] = (state.solvedByNum[nk] || 0) + 1;
+                }
+            } else if (!state.errorTasks.some(e => e.id === t.id)) {
+                state.errorTasks.unshift(t);
+            }
         });
         m.primary = okCount;
         m.score100 = Math.min(100, Math.round((okCount / m.tasks.length) * 100));
@@ -2114,6 +2861,113 @@
         syncCloudLeaderboard(true);
     }
 
+    function getUserStatsSummary(u) {
+        const byNum = u.solvedByNum || {};
+        let p1 = 0, p2 = 0, easy = 0, uniqueNums = 0;
+        for (let n = 1; n <= 26; n++) {
+            const c = Number(byNum[String(n)] || 0);
+            if (c > 0) uniqueNums++;
+            if (n <= 20) p1 += c; else p2 += c;
+            if (n <= 4) easy += c;
+        }
+        const total = Math.max(p1 + p2, Number(u.solvedCount || 0));
+        let badge = { text: 'Пока нет решённых задач', cls: 'bg-gemini-hover text-gemini-muted border-gemini-border' };
+        if (p1 + p2 > 0) {
+            if (p2 >= 5 && uniqueNums >= 8) {
+                badge = { text: '🔥 Системная подготовка (1-я + 2-я часть)', cls: 'bg-gemini-green/15 text-gemini-green border-gemini-green/40' };
+            } else if (easy / (p1 + p2) >= 0.7 && (p1 + p2) >= 5) {
+                badge = { text: '⚠️ Преимущественно лёгкие номера (№1–4)', cls: 'bg-gemini-yellow/15 text-gemini-yellow border-gemini-yellow/40' };
+            } else if (uniqueNums <= 3 && (p1 + p2) >= 6) {
+                badge = { text: '📌 Точечное нарешивание (1–3 номера)', cls: 'bg-gemini-yellow/15 text-gemini-yellow border-gemini-yellow/40' };
+            } else {
+                badge = { text: '✅ Разносторонняя подготовка к ЕГЭ', cls: 'bg-gemini-green/15 text-gemini-green border-gemini-green/40' };
+            }
+        }
+        return { byNum, p1, p2, easy, uniqueNums, total, badge };
+    }
+
+    function openUserProfileModal(userId) {
+        const list = (cloudState.users && cloudState.users.length) ? cloudState.users : [getMyLeaderboardPayload()];
+        let u = list.find(x => x.id === userId);
+        if (!u && userId === state.uid) u = getMyLeaderboardPayload();
+        if (!u) return;
+
+        const isMe = u.id === state.uid;
+        const st = getUserStatsSummary(u);
+        const body = document.getElementById('userProfileModalBody');
+
+        const renderGridRange = (from, to, isP2) => {
+            let htmlCells = '';
+            for (let n = from; n <= to; n++) {
+                const cnt = Number(st.byNum[String(n)] || 0);
+                const meta = EGE_NUM_META[n];
+                const cellCls = cnt > 0
+                    ? (isP2 ? 'bg-gemini-purple/15 border-gemini-purple/50 text-white' : 'bg-gemini-green/15 border-gemini-green/50 text-white')
+                    : 'bg-gemini-bg border-gemini-border text-gemini-muted/60';
+                htmlCells += `
+                    <button onclick="closeModal('userProfileModal'); state.bankFilter.egeNum='${n}'; state.bankFilter.limit=30; switchMainTab('bank')" title="Перейти в Банк задач к №${n}" class="p-2 rounded-xl border text-left transition hover:border-white/50 ${cellCls}">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-extrabold">№${n}</span>
+                            <span class="text-sm font-extrabold ${cnt > 0 ? (isP2 ? 'text-gemini-purple' : 'text-gemini-green') : 'text-gemini-muted/50'}">${cnt}</span>
+                        </div>
+                        <div class="text-[10px] truncate opacity-80 mt-0.5">${meta.short}</div>
+                    </button>
+                `;
+            }
+            return htmlCells;
+        };
+
+        body.innerHTML = `
+            <div class="flex flex-wrap items-center justify-between gap-3 p-4 rounded-2xl bg-gemini-bg border border-gemini-border">
+                <div class="flex items-center gap-3">
+                    <div class="w-12 h-12 rounded-2xl bg-gemini-surface border border-gemini-border flex items-center justify-center text-2xl">${u.avatar || '🚀'}</div>
+                    <div>
+                        <div class="text-base font-extrabold text-white">${u.name || 'Ученик'} ${isMe ? '<span class="text-xs text-gemini-green font-semibold">(Ты)</span>' : ''}</div>
+                        <div class="text-xs text-gemini-muted">Комната: ${u.roomCode || state.profile.roomCode || 'ОБЩИЙ'} • Уроков: ${u.completedCount || 0}/108</div>
+                    </div>
+                </div>
+                <span class="px-3 py-1 rounded-full text-xs font-bold border ${st.badge.cls}">${st.badge.text}</span>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-center">
+                <div class="p-3 rounded-xl bg-gemini-bg border border-gemini-border">
+                    <div class="text-[11px] text-gemini-muted">Опыт</div>
+                    <div class="text-lg font-extrabold text-gemini-yellow">${u.xp || 0} XP</div>
+                </div>
+                <div class="p-3 rounded-xl bg-gemini-bg border border-gemini-border">
+                    <div class="text-[11px] text-gemini-muted">1-я часть (№1–20)</div>
+                    <div class="text-lg font-extrabold text-gemini-green">${st.p1}</div>
+                </div>
+                <div class="p-3 rounded-xl bg-gemini-bg border border-gemini-border">
+                    <div class="text-[11px] text-gemini-muted">2-я часть (№21–26)</div>
+                    <div class="text-lg font-extrabold text-gemini-purple">${st.p2}</div>
+                </div>
+                <div class="p-3 rounded-xl bg-gemini-bg border border-gemini-border">
+                    <div class="text-[11px] text-gemini-muted">Охват номеров</div>
+                    <div class="text-lg font-extrabold text-white">${st.uniqueNums}/26</div>
+                </div>
+            </div>
+
+            <div class="space-y-2">
+                <div class="flex items-center justify-between text-xs">
+                    <span class="font-bold text-white">1-я часть (№1–№20)</span>
+                    <span class="text-[11px] text-gemini-muted">Нажми на любой номер, чтобы открыть его в Банке задач</span>
+                </div>
+                <div class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 gap-2">
+                    ${renderGridRange(1, 20, false)}
+                </div>
+            </div>
+
+            <div class="space-y-2">
+                <div class="text-xs font-bold text-gemini-purple">2-я часть (№21–№26 — сложные задачи)</div>
+                <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-2">
+                    ${renderGridRange(21, 26, true)}
+                </div>
+            </div>
+        `;
+        document.getElementById('userProfileModal').classList.remove('hidden');
+    }
+
     function renderLeaderboardView() {
         const cfg = getActiveCloud();
         const myRoom = (state.profile.roomCode || 'ОБЩИЙ').trim().toUpperCase();
@@ -2135,7 +2989,8 @@
                     <span class="w-2 h-2 rounded-full ${st.dot}"></span>${st.text}
                 </span>
                 <div class="flex flex-wrap gap-2">
-                    <button onclick="openCloudGuideModal()" class="px-3.5 py-1.5 rounded-xl bg-gemini-green/15 border border-gemini-green/40 text-xs font-bold text-gemini-green">☁️ Как подключить общий рейтинг за 3 мин</button>
+                    <button onclick="openUserProfileModal('${state.uid}')" class="px-3.5 py-1.5 rounded-xl bg-gemini-hover border border-gemini-border text-xs font-bold text-white">📊 Мой мини-профиль</button>
+                    <button onclick="openCloudGuideModal()" class="px-3.5 py-1.5 rounded-xl bg-gemini-green/15 border border-gemini-green/40 text-xs font-bold text-gemini-green">☁️ Настройка базы</button>
                     <button onclick="syncCloudLeaderboard(true)" class="px-3.5 py-1.5 rounded-xl bg-gemini-hover border border-gemini-border text-xs font-semibold text-white">↻ Обновить</button>
                 </div>
             </div>
@@ -2152,7 +3007,7 @@
 
             <!-- Настройка облака (Firebase REST / Google Apps Script) -->
             <div class="bg-gemini-surface border border-gemini-border rounded-2xl p-4 space-y-3">
-                <div class="text-xs font-bold text-white uppercase">Настройка общей базы для Google Sites (fetch REST API)</div>
+                <div class="text-xs font-bold text-white uppercase">Подключение к облачной базе (Firebase REST API)</div>
                 <div class="grid grid-cols-1 md:grid-cols-12 gap-2 text-xs">
                     <select id="cloudModeSel" class="md:col-span-3 p-2.5 rounded-xl bg-gemini-bg border border-gemini-border text-white">
                         <option value="none" ${curMode==='none'?'selected':''}>Локальный режим</option>
@@ -2164,19 +3019,31 @@
                 </div>
             </div>
 
-            <!-- Таблица участников (без ботов) -->
+            <!-- Таблица участников с кликабельными мини-профилями -->
             <div class="bg-gemini-surface border border-gemini-border rounded-2xl overflow-hidden">
-                <div class="p-4 border-b border-gemini-border flex items-center justify-between">
+                <div class="p-4 border-b border-gemini-border flex flex-wrap items-center justify-between gap-2">
                     <h2 class="text-lg font-extrabold text-white">🏆 Рейтинг комнаты «${myRoom}» (${users.length})</h2>
-                    <span class="text-xs text-gemini-muted">Только реальные ученики</span>
+                    <span class="text-xs text-gemini-muted">Нажми на участника, чтобы увидеть статистику по №1–26</span>
                 </div>
                 <div class="overflow-x-auto">
                     <table class="w-full text-left border-collapse text-sm">
-                        <thead><tr class="border-b border-gemini-border text-[11px] uppercase text-gemini-muted bg-gemini-bg/50"><th class="py-3 px-4">#</th><th class="py-3 px-4">Участник</th><th class="py-3 px-4">XP</th><th class="py-3 px-4">Задач</th><th class="py-3 px-4">Уроков</th><th class="py-3 px-4">Пробник</th></tr></thead>
+                        <thead><tr class="border-b border-gemini-border text-[11px] uppercase text-gemini-muted bg-gemini-bg/50"><th class="py-3 px-4">#</th><th class="py-3 px-4">Участник</th><th class="py-3 px-4">XP</th><th class="py-3 px-4">Задач (1ч / 2ч)</th><th class="py-3 px-4">Уроков</th><th class="py-3 px-4">Пробник</th><th class="py-3 px-4 text-right">Профиль</th></tr></thead>
                         <tbody class="divide-y divide-gemini-border">
                             ${users.map((u, i) => {
                                 const isMe = u.id === state.uid;
-                                return `<tr class="${isMe?'bg-white/5':''}"><td class="py-3 px-4 font-bold">${i===0?'🥇':i===1?'🥈':i===2?'🥉':i+1}</td><td class="py-3 px-4 font-semibold text-white">${u.avatar||'🚀'} ${u.name||'Ученик'} ${isMe?'(Ты)':''}</td><td class="py-3 px-4 font-bold text-gemini-yellow">${u.xp||0} XP</td><td class="py-3 px-4 text-gemini-muted">${u.solvedCount||0}</td><td class="py-3 px-4 text-gemini-muted">${u.completedCount||0}/108</td><td class="py-3 px-4 text-gemini-green font-semibold">${u.bestMockScore||0} б.</td></tr>`;
+                                const us = getUserStatsSummary(u);
+                                return `<tr onclick="openUserProfileModal('${u.id}')" class="cursor-pointer hover:bg-white/10 transition ${isMe?'bg-white/5':''}">
+                                    <td class="py-3 px-4 font-bold">${i===0?'🥇':i===1?'🥈':i===2?'🥉':i+1}</td>
+                                    <td class="py-3 px-4 font-semibold text-white">${u.avatar||'🚀'} ${u.name||'Ученик'} ${isMe?'<span class="text-xs text-gemini-green">(Ты)</span>':''}</td>
+                                    <td class="py-3 px-4 font-bold text-gemini-yellow">${u.xp||0} XP</td>
+                                    <td class="py-3 px-4 text-xs">
+                                        <span class="font-bold text-white">${us.total}</span>
+                                        <span class="text-gemini-muted ml-1">(${us.p1} / <span class="text-gemini-purple">${us.p2}</span>)</span>
+                                    </td>
+                                    <td class="py-3 px-4 text-gemini-muted">${u.completedCount||0}/108</td>
+                                    <td class="py-3 px-4 text-gemini-green font-semibold">${u.bestMockScore||0} б.</td>
+                                    <td class="py-3 px-4 text-right"><span class="px-2.5 py-1 rounded-lg bg-gemini-bg border border-gemini-border text-[11px] text-white">📊 №1–26</span></td>
+                                </tr>`;
                             }).join('')}
                         </tbody>
                     </table>
@@ -2190,7 +3057,7 @@
     // =========================================================================
     function getExportPayload() {
         return JSON.stringify({
-            completedLessons: state.completedLessons, customUrls: state.customUrls, solved: state.solved,
+            completedLessons: state.completedLessons, customUrls: state.customUrls, solved: state.solved, solvedByNum: state.solvedByNum,
             errorTasks: state.errorTasks, favorites: state.favorites, notes: state.notes,
             xp: state.xp, bestMockScore: state.bestMockScore, mockHistory: state.mockHistory,
             learnedFormulas: state.formulaUI.learned, profile: state.profile
@@ -2207,6 +3074,7 @@
         if (d.completedLessons) state.completedLessons = d.completedLessons;
         if (d.customUrls) state.customUrls = d.customUrls;
         if (d.solved) state.solved = d.solved;
+        if (d.solvedByNum) state.solvedByNum = d.solvedByNum;
         if (d.errorTasks) state.errorTasks = d.errorTasks;
         if (d.favorites) state.favorites = d.favorites;
         if (d.notes) state.notes = d.notes;
